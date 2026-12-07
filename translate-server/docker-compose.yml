@@ -1,0 +1,31 @@
+# LibreTranslate for the Adapt demo: translation for browsers that can't
+# translate on the device (Safari, Firefox, phones). See README.md.
+#
+#   docker compose up -d
+#
+# First start downloads the language models (a few minutes); the volume
+# keeps them, so later starts take seconds.
+services:
+  libretranslate:
+    container_name: adapt-libretranslate
+    image: libretranslate/libretranslate:latest
+    # Host port 5055: on a Mac, AirPlay Receiver already listens on 5000.
+    ports:
+      - "5055:5000"
+    restart: unless-stopped
+    environment:
+      # English (the demo's language) plus the languages to offer. Fewer
+      # languages = smaller download and less memory. Remove the line to
+      # load every language LibreTranslate has.
+      - LT_LOAD_ONLY=en,es,fr,de,it,pt,ru,uk,zh,ja,ko,ar,tr,nl,pl
+    volumes:
+      - libretranslate_models:/home/libretranslate/.local:rw
+    healthcheck:
+      test: ["CMD-SHELL", "./venv/bin/python scripts/healthcheck.py"]
+      interval: 10s
+      timeout: 4s
+      retries: 4
+      start_period: 5s
+
+volumes:
+  libretranslate_models:

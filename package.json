@@ -1,0 +1,46 @@
+{
+  "name": "adapt-a11y",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A free, open-source accessibility preferences panel for any website. One script, no tracking, no compliance claims.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mushegh Sirekanyan",
+  "main": "dist/adapt.mjs",
+  "module": "dist/adapt.mjs",
+  "browser": "dist/adapt.js",
+  "exports": {
+    ".": "./dist/adapt.mjs",
+    "./src": "./src/index.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": true,
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "widget",
+    "preferences",
+    "dyslexia",
+    "low-vision"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.config.js",
+    "build": "vite build --config vite.config.js",
+    "build:extension": "vite build --config extension/vite.config.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Musheghs/adapt-a11y.git"
+  },
+  "homepage": "https://github.com/Musheghs/adapt-a11y#readme",
+  "bugs": {
+    "url": "https://github.com/Musheghs/adapt-a11y/issues"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}

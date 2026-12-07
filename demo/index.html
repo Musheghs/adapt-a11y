@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adapt: free, open-source accessibility preferences for any website</title>
+    <meta
+      name="description"
+      content="One script tag gives every visitor bigger text, calmer colors, reading aids and read aloud. No tracking, no compliance claims, MIT licensed."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="./demo.css" />
+    <script type="module" src="./main.js" data-translate-url="http://localhost:5055"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href="#top" aria-label="Adapt, back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.75" r="1.35" fill="currentColor" stroke="none"/><path d="m7 9.75 5 1.25 5-1.25"/><path d="M12 11v3.5"/><path d="m9.25 18.25 2.75-3.75 2.75 3.75"/></svg>
+          </span>
+          <span class="brand-name">Adapt</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav">
+            <li><a href="#principles">Principles</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#playground">Playground</a></li>
+            <li><a href="./docs/">Docs</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="button button--small" data-open-panel>Open panel</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero wrap" id="top" aria-labelledby="hero-title">
+        <p class="eyebrow">
+          <span>Open source</span><span aria-hidden="true">·</span><span>MIT</span><span aria-hidden="true">·</span><span>No dependencies</span>
+        </p>
+        <h1 id="hero-title">Make any website readable for the person reading it.</h1>
+        <p class="lede">
+          Adapt is a free accessibility panel you add with one script tag. Visitors get the
+          accessibility settings they know from Apple devices: bigger text, color filters, read aloud, hover text and more. Choices stay on the visitor's own
+          device, and nothing is tracked.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="button" data-open-panel>Try it on this page</button>
+          <a class="button button--ghost" href="#install">Install in a minute</a>
+        </div>
+        <p class="hint">Or press <kbd data-shortcut>Alt</kbd>, or the blue tab at the edge of the screen.</p>
+
+        <dl class="facts">
+          <div><dt>Size</dt><dd>85 KB gzipped</dd></div>
+          <div><dt>Network requests</dt><dd>0 (Dictionary: one word, if you turn it on)</dd></div>
+          <div><dt>Settings</dt><dd>36 features, 14 profiles</dd></div>
+          <div><dt>The panel itself</dt><dd>Built to WCAG 2.2 AA</dd></div>
+        </dl>
+      </section>
+
+      <section class="band" id="principles" aria-labelledby="principles-title">
+        <div class="wrap">
+          <h2 id="principles-title">Honest by design</h2>
+          <p class="section-lede">
+            Accessibility overlays have earned a bad name by promising that a script can fix a site. It can't, and Adapt
+            doesn't pretend to. It gives people control, and it gives developers the truth.
+          </p>
+          <ul class="cards" role="list">
+            <li class="card">
+              <h3>Not a compliance fix</h3>
+              <p>
+                No widget makes an inaccessible site accessible. Adapt makes no such claim, and its Page Check tells
+                developers what to fix in the code.
+              </p>
+            </li>
+            <li class="card">
+              <h3>Never rewrites the page's meaning</h3>
+              <p>
+                It never adds roles, labels or alt text at runtime. Screen readers hear exactly what the site's authors
+                wrote, and there's no fake screen reader competing with the real one.
+              </p>
+            </li>
+            <li class="card">
+              <h3>Private</h3>
+              <p>
+                No network requests, cookies or analytics. Preferences live in the visitor's own browser, and other open
+                tabs of the site follow along.
+              </p>
+            </li>
+            <li class="card">
+              <h3>Accessible itself</h3>
+              <p>
+                A real modal dialog built from native switches, radio groups and sliders. Targets are at least 44 pixels,
+                focus is visible everywhere, and it holds up at 400% zoom.
+              </p>
+            </li>
+            <li class="card">
+              <h3>Respects the system</h3>
+              <p>
+                Honors reduced motion, increased contrast, Windows contrast themes and the browser's default font size,
+                even on sites that shrink their root font.
+              </p>
+            </li>
+            <li class="card">
+              <h3>Isolated</h3>
+              <p>
+                Shadow DOM keeps the panel's styles in and the site's styles out. Page changes are attribute-gated CSS,
+                so content that loads later is covered too.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wrap section" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">What visitors can change</h2>
+        <p class="section-lede">
+          Profiles are named by need, not by diagnosis. Each one is only a starting point: it switches on ordinary
+          settings the visitor can see and fine-tune.
+        </p>
+        <div class="feature-grid">
+          <div class="feature">
+            <h3>Vision</h3>
+            <ul>
+              <li>Text size up to 200%: body text grows fully, headlines grow less, so layouts hold</li>
+              <li>Bold text; a system, legible or dyslexia-friendly font; line and letter spacing</li>
+              <li>Four high-contrast themes, all at 7:1 or more; smart and classic invert</li>
+              <li>Color filters that correct for color blindness, a saturation slider, reduced white point</li>
+              <li>Hover Text: a large copy of whatever is under the pointer</li>
+            </ul>
+          </div>
+          <div class="feature">
+            <h3>Reading and cognition</h3>
+            <ul>
+              <li>Reader View: just the article, in your own size, font and colors</li>
+              <li>Reading guide or reading mask that follows the pointer and keyboard focus</li>
+              <li>Highlighted links, outlined headings, text alignment (left, center or right), hidden images</li>
+              <li>Read aloud with word-by-word highlighting, in your device's own voices</li>
+              <li>Translate the page into 39 languages, on the device, where the browser can</li>
+              <li>Dictionary: double-click any word to see what it means and hear it said</li>
+            </ul>
+          </div>
+          <div class="feature">
+            <h3>Hearing</h3>
+            <ul>
+              <li>Always show captions on every video that has them</li>
+              <li>Caption size and four caption styles</li>
+              <li>Mute all sound, including anything that starts later</li>
+            </ul>
+          </div>
+          <div class="feature">
+            <h3>Motor and pointer</h3>
+            <ul>
+              <li>Hover to Click: rest the pointer on a button and it clicks for you</li>
+              <li>Standard cursor: puts the normal cursor back on sites that hide it or draw their own</li>
+              <li>Large cursor up to 4×, in six colors</li>
+            </ul>
+          </div>
+          <div class="feature">
+            <h3>Motion and keyboard</h3>
+            <ul>
+              <li>Reduce motion; stop autoplaying video</li>
+              <li>A two-tone focus indicator, in five colors, that shows on any background</li>
+              <li>Page Navigator: jump to any heading, landmark or link</li>
+            </ul>
+          </div>
+          <div class="feature">
+            <h3>For the site's team</h3>
+            <ul>
+              <li>Page Check: 19 automated WCAG 2.2 checks, each linked to its success criterion</li>
+              <li>“Show” moves focus to every offending element</li>
+              <li>Turn it on with <code>check: true</code> or <code>?adapt-check</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Adapt compared with a typical overlay product
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">Question</span></th>
+                <th scope="col">Adapt</th>
+                <th scope="col">Typical overlay</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Price</th><td>Free, MIT licensed</td><td>Subscription</td></tr>
+              <tr><th scope="row">Source code</th><td>Open</td><td>Closed</td></tr>
+              <tr><th scope="row">Data leaves the visitor's device</th><td>Only a looked-up word, if they turn Dictionary on</td><td>Usually</td></tr>
+              <tr><th scope="row">Rewrites ARIA and alt text at runtime</th><td>Never</td><td>Often</td></tr>
+              <tr><th scope="row">Claims to make the site compliant</th><td>No</td><td>Often</td></tr>
+              <tr><th scope="row">Tells developers what to fix</th><td>Yes, with WCAG references</td><td>Rarely</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band" id="install" aria-labelledby="install-title">
+        <div class="wrap">
+          <h2 id="install-title">Install</h2>
+          <p class="section-lede">
+            Host <code>adapt.js</code> yourself, next to your other assets. It's one file and it needs nothing else.
+          </p>
+
+          <div class="code">
+            <div class="code-head">
+              <span id="snippet-html-label">HTML</span>
+              <button type="button" class="button button--small button--ghost" data-copy="snippet-html">Copy</button>
+            </div>
+            <pre aria-labelledby="snippet-html-label"><code id="snippet-html">&lt;script src="/adapt.js" data-statement-url="/accessibility" defer&gt;&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="code">
+            <div class="code-head">
+              <span id="snippet-js-label">JavaScript module</span>
+              <button type="button" class="button button--small button--ghost" data-copy="snippet-js">Copy</button>
+            </div>
+            <pre aria-labelledby="snippet-js-label"><code id="snippet-js">import { createAdapt } from "adapt-a11y";
+
+const adapt = createAdapt({
+  position: "start",
+  check: import.meta.env.DEV, // Page Check, for your team only
+});
+
+adapt.open("hearing"); // open at any section, or a tab: "navigate", "check"
+
+adapt.on((state, changed) =&gt; console.log(changed, state));</code></pre>
+          </div>
+          <p class="copied" role="status" aria-live="polite"></p>
+
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Options. Each one also works as a data attribute on the script tag, such as data-offset-x.
+              </caption>
+              <thead>
+                <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>position</code></th><td><code>"end"</code></td><td>Corner for the button: <code>"end"</code> or <code>"start"</code>, which follow the page's text direction</td></tr>
+                <tr><th scope="row"><code>offsetX</code>, <code>offsetY</code></th><td><code>20</code></td><td>Distance from the corner, in pixels</td></tr>
+                <tr><th scope="row"><code>theme</code></th><td><code>"auto"</code></td><td><code>"light"</code>, <code>"dark"</code> or follow the system</td></tr>
+                <tr><th scope="row"><code>shortcut</code></th><td><code>"alt+shift+a"</code></td><td>Opens and closes the panel; <code>false</code> to turn off</td></tr>
+                <tr><th scope="row"><code>check</code></th><td><code>false</code></td><td>Shows Page Check, for developers</td></tr>
+                <tr><th scope="row"><code>statementUrl</code></th><td><code>""</code></td><td>Links your accessibility statement from the panel</td></tr>
+                <tr><th scope="row"><code>fonts</code></th><td><code>{}</code></td><td>Your own <code>legible</code> and <code>dyslexia</code> font stacks</td></tr>
+                <tr><th scope="row"><code>strings</code></th><td><code>{}</code></td><td>Translate or reword any text in the panel</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Keyboard
+              </caption>
+              <thead>
+                <tr><th scope="col">Keys</th><th scope="col">Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><kbd data-shortcut>Alt</kbd></td><td>Open or close the panel, even when its button is hidden</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Clear the search, close the panel, or stop reading aloud</td></tr>
+                <tr><td><kbd>/</kbd></td><td>Search all settings</td></tr>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move between the Settings, Navigate and Check tabs, or between options in a group</td></tr>
+                <tr><td><kbd>Tab</kbd></td><td>Move through controls; focus stays inside the panel while it's open</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="playground" aria-labelledby="playground-title">
+        <h2 id="playground-title">Playground</h2>
+        <p class="section-lede">
+          Everything below is ordinary page content. Open the panel and watch it respond. Try the Dyslexia
+          profile, open Reader View, or turn on Speak on Click and click a paragraph.
+        </p>
+
+        <article class="article" aria-labelledby="article-title">
+          <h3 id="article-title">Why one size of text was never enough</h3>
+          <p class="byline">A short essay · 3 minute read</p>
+
+          <figure>
+            <img src="./assets/press.svg" width="640" height="400" alt="Three large type blocks spelling A, a and g, above four lines of placeholder text." />
+            <figcaption>Letters that are easy to tell apart, like a two-storey “a” and “g”, help more readers than you'd think.</figcaption>
+          </figure>
+
+          <p>
+            Every page is typeset for an imagined reader with good eyes, a large screen, steady attention and plenty of
+            time. Real readers aren't like that. Some read on a cracked phone in sunlight, some have migraines, some are
+            reading in a second language, and some have dyslexia, low vision or a tremor in their hand.
+          </p>
+          <p>
+            The web was meant to bend for them. Browsers let people zoom, change default fonts and force colors. But
+            those settings are buried, and most people never find them. A visible panel on the page itself puts the same
+            power one click away, and <a href="#principles">it works best when the site underneath is already built well</a>.
+          </p>
+
+          <h4>What the guidelines ask for</h4>
+          <p>
+            WCAG 1.4.12 says text must stay usable when people increase its spacing to at least these values. Adapt's
+            “Wider” spacing applies exactly these values.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                WCAG 1.4.12 text spacing values
+              </caption>
+              <thead>
+                <tr><th scope="col">Property</th><th scope="col">At least</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Line height</th><td>1.5 × font size</td></tr>
+                <tr><th scope="row">Space after paragraphs</th><td>2 × font size</td></tr>
+                <tr><th scope="row">Letter spacing</th><td>0.12 × font size</td></tr>
+                <tr><th scope="row">Word spacing</th><td>0.16 × font size</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <blockquote>
+            <p>Make the page fit the reader, not the other way around.</p>
+          </blockquote>
+
+          <h4>Things that move</h4>
+          <p>
+            Motion can make some people dizzy or nauseous, and it pulls attention away from reading. The ticker below
+            runs until you pause it, or until you turn on “Stop animations”.
+          </p>
+          <div class="ticker-box">
+            <div class="ticker" aria-hidden="true">
+              <div class="ticker-track">
+                <span>Readable</span><span>Calm</span><span>Clear</span><span>Private</span><span>Free</span><span>Open</span>
+                <span>Readable</span><span>Calm</span><span>Clear</span><span>Private</span><span>Free</span><span>Open</span>
+              </div>
+            </div>
+            <button type="button" class="button button--small button--ghost" data-ticker>Pause ticker</button>
+          </div>
+
+          <h4>A video to try captions, audio descriptions and sound on</h4>
+          <p>
+            Turn on Captions, Audio Descriptions, Clear Dialogue or Mono Audio in the “Video and Sound” group,
+            then play the clip below.
+          </p>
+          <figure>
+            <video controls width="640" height="360">
+              <source src="./assets/sintel-trailer.mp4" type="video/mp4" />
+              <track kind="captions" src="./assets/sintel-captions.vtt" srclang="en" label="English" default />
+              <track kind="descriptions" src="./assets/sintel-descriptions.vtt" srclang="en" label="English" />
+            </video>
+            <figcaption>
+              Trailer for <cite>Sintel</cite>, an open movie by the
+              <a href="https://durian.blender.org/" target="_blank" rel="noopener">Blender Foundation</a>,
+              licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.
+            </figcaption>
+          </figure>
+
+          <h4>A form to try with a big cursor and a strong focus indicator</h4>
+          <form class="form" data-demo-form novalidate>
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="f-email-hint" />
+              <p class="field-hint" id="f-email-hint">Only used to reply to you.</p>
+            </div>
+            <div class="field">
+              <label for="f-topic">Topic</label>
+              <select id="f-topic" name="topic">
+                <option>Installing Adapt</option>
+                <option>Translating the panel</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field field--check">
+              <input id="f-copy" name="copy" type="checkbox" />
+              <label for="f-copy">Send me a copy</label>
+            </div>
+            <button type="submit" class="button">Send message</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+      </section>
+
+      <section class="band" id="broken" aria-labelledby="broken-title">
+        <div class="wrap">
+          <h2 id="broken-title">Broken on purpose</h2>
+          <p class="section-lede">
+            The box below breaks several WCAG rules on purpose. Open the panel's Check tab and see each one
+            caught, explained and linked to its success criterion.
+          </p>
+          <p><button type="button" class="button" data-open-panel="check">Run Page Check</button></p>
+          <div class="broken">
+            <h5>Archive</h5>
+            <p class="faint">This caption is too faint to read comfortably.</p>
+            <img src="./assets/chart.svg" width="320" height="160" />
+            <div class="broken-row">
+              <input type="search" placeholder="Search the archive" />
+              <button type="button" class="icon-only">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <a href="#top" class="icon-link">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <p>Adapt is MIT licensed. Made by Mushegh Sirekanyan.</p>
+        <p>Icons from <a href="https://lucide.dev">Lucide</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>

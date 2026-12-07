@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adapt Docs</title>
+    <meta name="description" content="How to install, use and customize Adapt, the free and open-source accessibility panel. Honest answers included." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script type="module" src="./docs.js" data-translate-url="http://localhost:5055"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="top-row">
+        <button type="button" class="menu-btn" aria-label="Documentation menu" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+          <span data-icon="menu"></span>
+        </button>
+        <a class="brand" href="#/" aria-label="Adapt Docs, home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.75" r="1.35" fill="currentColor" stroke="none"/><path d="m7 9.75 5 1.25 5-1.25"/><path d="M12 11v3.5"/><path d="m9.25 18.25 2.75-3.75 2.75 3.75"/></svg>
+          </span>
+          <span class="brand-name">Adapt</span>
+          <span class="brand-tag">Docs</span>
+        </a>
+        <div class="search" data-search="top">
+          <span data-icon="search"></span>
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Search the docs"
+            aria-label="Search the docs"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            aria-controls="results-top"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <kbd class="search-key" aria-hidden="true">/</kbd>
+          <ul class="results" id="results-top" role="listbox" aria-label="Results" hidden></ul>
+        </div>
+        <a class="top-link" href="../">Back to Adapt <span data-icon="arrow-up-right"></span></a>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="side" aria-label="Documentation">
+        <div class="side-scroll" data-nav></div>
+      </nav>
+
+      <main id="main" class="main" tabindex="-1"></main>
+
+      <aside class="toc" aria-labelledby="toc-title" hidden>
+        <p class="toc-title" id="toc-title">On this page</p>
+        <ul class="toc-list"></ul>
+      </aside>
+    </div>
+
+    <dialog class="menu" id="menu" aria-label="Documentation">
+      <div class="menu-head">
+        <p class="menu-title">Documentation</p>
+        <button type="button" class="round" aria-label="Close menu" data-menu-close><span data-icon="x"></span></button>
+      </div>
+      <div class="menu-body" data-nav></div>
+    </dialog>
+
+    <div class="sr-only" role="status" aria-live="polite" data-live></div>
+  </body>
+</html>
