@@ -282,6 +282,7 @@ export function createTiles(ctx) {
   const adjust = [
     profiles,
     `<p class="note" data-forced hidden>${icon("info", { size: 16 })}<span>${esc(S.forced)}</span></p>`,
+    `<div class="group-list">`,
     group(
       "text",
       [
@@ -345,6 +346,7 @@ export function createTiles(ctx) {
       ].join(""),
     ),
     buttonGroup,
+    `</div>`,
   ].join("");
 
   const field = ({ label, valueText, showIf, control }) => {

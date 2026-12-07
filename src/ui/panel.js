@@ -812,7 +812,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     for (const v of $$(".view")) if (v !== view) v.hidden = true;
     view.hidden = false;
     if (!words.length) {
-      results.innerHTML = trusted(`<p class="results-hint">${esc(S.search.hint)}</p>`);
+      results.innerHTML = trusted(`<div class="search-start">${suggestions(S.search.suggest, "")}</div>`);
       $(".results-count").textContent = "";
       return;
     }
@@ -848,13 +848,16 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       }
     }
     for (const r of results.querySelectorAll('input[type="radio"]')) r.name = `s-${r.name}`;
-    $(".results-count").textContent = n === 0 ? "" : n === 1 ? S.search.one : fill(S.search.results, { n });
-    if (!n) results.innerHTML = trusted(nothing("sliders-horizontal", fill(S.search.empty, { q: searchInput.value.trim() })));
+    const none = fill(S.search.empty, { q: searchInput.value.trim() });
+    $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
+    $(".results-count").toggleAttribute("data-none", !n);
+    if (!n) results.innerHTML = trusted(`<div class="search-start search-start--none"><p class="search-none" aria-hidden="true">${esc(none)}</p>${suggestions(S.search.emptyHint, "search-none-note")}</div>`);
     refresh(store.get());
     rise(results.querySelectorAll(".group"), { step: 40, max: 6, from: 8 });
     $("#view-search .scroller").scrollTop = 0;
   }
 
+  const suggestions = (label, cls) => `<p class="${cls || "search-label"}">${esc(label)}</p><div class="chips">${S.search.examples.map((w) => `<button type="button" class="chip" data-suggest="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
   const nothing = (name, text) => `<div class="empty"><span class="empty-icon" aria-hidden="true">${icon(name, { size: 20 })}</span><p class="empty-title">${esc(text)}</p></div>`;
   let navKind = "headings";
   let navItems = [];
@@ -1658,6 +1661,13 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (!inside) close();
       return;
+    }
+
+    const suggest = t.closest("[data-suggest]");
+    if (suggest) {
+      searchInput.value = suggest.dataset.suggest;
+      search();
+      return searchInput.focus();
     }
 
     const profile = t.closest("[data-profile]");
