@@ -2174,10 +2174,25 @@ kbd {
   border-radius: 50%;
   background: var(--profile-background, var(--profile-color));
   color: var(--profile-foreground, #ffffff);
-  transition: scale var(--duration-slow) var(--easing-enter);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition:
+    scale 520ms var(--ease-spring, var(--easing-enter)),
+    outline-offset 520ms var(--ease-spring, var(--easing-enter)),
+    outline-color var(--duration-base) var(--easing-standard);
+}
+@media (hover: hover) {
+  .profile:hover .profile-icon {
+    scale: calc(1 + 0.06 * var(--motion-scale));
+  }
+}
+.profile:active .profile-icon {
+  scale: calc(1 - 0.06 * var(--motion-scale));
+  transition-duration: var(--duration-press), 520ms, var(--duration-base);
 }
 .profile[aria-pressed="true"] .profile-icon {
-  scale: 1.08;
+  outline-color: var(--color-accent);
+  outline-offset: var(--spacing-2);
 }
 
 .profile[data-ring] .profile-icon {
