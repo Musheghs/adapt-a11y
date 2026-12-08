@@ -431,7 +431,7 @@ kbd {
   box-shadow:
     0 0 0 2px #ffffff,
     var(--shadow-launcher);
-  transition: background-color var(--duration-fast) var(--easing-standard);
+  transition: background-color var(--duration-slow) var(--easing-standard);
 }
 @media (hover: hover) {
   .trigger:hover {
@@ -492,7 +492,7 @@ kbd {
   transition:
     translate var(--duration-slow) var(--easing-enter),
     scale var(--duration-slow) var(--easing-enter),
-    background-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-slow) var(--easing-standard),
     opacity var(--duration-base) var(--easing-standard),
     visibility 0s;
 }
@@ -1406,8 +1406,8 @@ kbd {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-slow) var(--easing-standard),
+    color var(--duration-slow) var(--easing-standard),
     opacity var(--duration-fast) var(--easing-standard),
     scale var(--duration-slow) var(--easing-enter);
 }
@@ -1455,11 +1455,6 @@ kbd {
   --state-base: var(--color-accent-solid);
   --color-state-ink: var(--color-state-ink-on-accent);
   color: var(--color-on-accent);
-}
-@media (hover: hover) {
-  :is(.icon-button--ghost, .tile-action, .search-clear):hover {
-    color: var(--color-text);
-  }
 }
 :is(.button, .icon-button, .stepper-button, .small-button, .dictionary-button, .tile-action, .search-clear, .done-button, .feature-play):active:not([aria-disabled="true"]) {
   scale: 0.96;
@@ -1554,8 +1549,8 @@ kbd {
   display: flex;
   height: 100%;
   margin-inline-end: calc(var(--tab-bar-height) + var(--spacing-8));
-  gap: var(--spacing-4);
-  padding: var(--spacing-4);
+  gap: var(--spacing-2);
+  padding: var(--spacing-2);
   border-radius: var(--radius-pill);
   background: var(--color-tab-bar);
   box-shadow: inset 0 0 0 0.5px var(--color-tab-bar-border);
@@ -1585,7 +1580,7 @@ kbd {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color var(--duration-base) var(--easing-standard),
+    color var(--duration-slow) var(--easing-standard),
     background-color var(--duration-slow) var(--easing-standard);
 }
 .tab[aria-selected="true"] {
@@ -1637,7 +1632,7 @@ kbd {
 }
 .tab-lens {
   position: absolute;
-  inset-block: var(--spacing-4);
+  inset-block: var(--spacing-2);
   left: 0;
   width: var(--lens-width, 0px);
   translate: var(--lens-x, 0px) 0;
@@ -1698,7 +1693,7 @@ kbd {
   transition:
     translate var(--duration-slow) var(--easing-enter),
     opacity var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    background-color var(--duration-slow) var(--easing-standard);
 }
 .search-button .icon {
   width: var(--icon-size-20);
@@ -2126,8 +2121,8 @@ kbd {
   background: var(--color-icon-background);
   color: var(--color-text);
   transition:
-    background-color var(--duration-base) var(--easing-standard),
-    color var(--duration-base) var(--easing-standard);
+    background-color var(--duration-slow) var(--easing-standard),
+    color var(--duration-slow) var(--easing-standard);
 }
 .tile-icon .icon {
   width: var(--icon-size-16);
@@ -2206,7 +2201,7 @@ kbd {
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
-  transition: color var(--duration-base) var(--easing-standard);
+  transition: color var(--duration-slow) var(--easing-standard);
 }
 .profile[aria-pressed="true"] .profile-name {
   color: var(--color-accent-text);
@@ -2266,7 +2261,7 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition: color var(--duration-base) var(--easing-standard);
+  transition: color var(--duration-slow) var(--easing-standard);
 }
 .tile-value .icon {
   width: var(--icon-size-12);
@@ -2675,8 +2670,8 @@ kbd {
   text-align: center;
   cursor: pointer;
   transition:
-    color var(--duration-base) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    color var(--duration-slow) var(--easing-standard),
+    background-color var(--duration-slow) var(--easing-standard);
 }
 
 .segmented-option:has(input:checked) {
@@ -2781,7 +2776,7 @@ kbd {
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
   text-align: center;
-  transition: color var(--duration-fast) var(--easing-standard);
+  transition: color var(--duration-slow) var(--easing-standard);
 }
 .picture:has(input:checked) .picture-thumb {
   box-shadow:
@@ -3065,7 +3060,7 @@ kbd {
   transition:
     font-size var(--duration-base) var(--easing-standard),
     background var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    color var(--duration-slow) var(--easing-standard);
 }
 .hover-sample {
   white-space: nowrap;
@@ -3087,7 +3082,7 @@ kbd {
   -webkit-box-decoration-break: clone;
   transition:
     background var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    color var(--duration-slow) var(--easing-standard);
 }
 .highlight-preview .hl-w {
   padding: 0 0.1em;
@@ -3244,7 +3239,7 @@ kbd {
   opacity: 0;
   transition:
     opacity var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    color var(--duration-slow) var(--easing-standard);
 }
 .outline-arrow .icon {
   width: var(--icon-size-14);
