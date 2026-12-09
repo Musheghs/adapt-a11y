@@ -3,6 +3,7 @@ import { icon } from "./icons.js";
 import { esc, pill, segmented } from "./controls.js";
 import { createTiles } from "./tiles.js";
 import { createReaderView } from "./reader.js";
+import { slideHint } from "./hint.js";
 import { EASE, EASE_OUT, FAST, BASE, SLOW, tween } from "./motion.js";
 import { spring } from "../engine/spring.js";
 import { BY_KEY, PROFILES, DEFAULTS, activeCount, profileIsOn } from "../settings.js";
@@ -146,6 +147,18 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
               <button type="button" class="icon-button icon-button--ghost" data-action="close" aria-label="${esc(S.close)}">${icon("x", { size: 16 })}</button>
             </div>
           </div>
+          <div class="search-head" hidden>
+            <div class="search-head-row">
+              <button type="button" class="icon-button icon-button--ghost search-back" data-action="search-close" aria-label="${esc(S.search.close)}">${icon("arrow-left", { size: 20 })}</button>
+              <div class="search-field">
+                ${icon("search", { size: 16 })}
+                <input id="adapt-search" class="search-input" type="search" placeholder=" " aria-label="${esc(S.search.placeholder)}" autocomplete="off" spellcheck="false">
+                <span class="slide-hint" aria-hidden="true"></span>
+                <button type="button" class="search-clear" data-search-clear aria-label="${esc(S.search.clearLabel)}" hidden>${icon("x", { size: 14 })}</button>
+              </div>
+            </div>
+            <div class="filter-bar" role="group" aria-label="${esc(S.search.filter)}"><span class="filter-lens" aria-hidden="true"></span></div>
+          </div>
         </div>
 
         <div class="nav-bar">
@@ -159,11 +172,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
               .join("")}
           </div>
           ${tabNames.map((t) => `<span class="sr-only" id="tab-${t}-count"></span>`).join("")}
-          <div class="searchbox">
-            <button type="button" class="search-button" data-action="search-open" aria-label="${esc(S.search.open)}" aria-keyshortcuts="/">${icon("search", { size: 20 })}</button>
-            <input id="adapt-search" class="search-input" type="search" placeholder="${esc(S.search.placeholder)}" aria-label="${esc(S.search.placeholder)}" autocomplete="off" spellcheck="false" tabindex="-1">
-            <button type="button" class="search-clear" data-action="search-close" aria-label="${esc(S.search.close)}" tabindex="-1">${icon("x", { size: 16 })}</button>
-          </div>
+          <button type="button" class="search-button" data-action="search-open" aria-label="${esc(S.search.open)}" aria-keyshortcuts="/">${icon("search", { size: 20 })}</button>
         </div>
 
         <div class="views">
@@ -177,7 +186,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
                   ${segmented({ label: S.tabs.navigate, nameAttr: "nav-kind", navKind: "1", options: ["headings", "landmarks", "links", "media"].map((k) => ({ value: k, label: S.navigator[k] })) })}
                   <div class="field-search">
                     ${icon("search", { size: 16 })}
-                    <input class="filter-input navigate-filter" type="search" placeholder="${esc(S.navigator.search.headings)}" aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
+                    <input class="filter-input navigate-filter" type="search" placeholder=" " aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
+                    <span class="slide-hint" aria-hidden="true"></span>
                   </div>
                 </div>
                 <p class="view-description" data-nav-count></p>
@@ -759,6 +769,33 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
   }
   let searchFade = null;
+  const headerRow = $(".panel-header-row");
+  const searchHead = $(".search-head");
+  const filterBar = $(".filter-bar");
+  const searchHint = slideHint($(".search-field .slide-hint"), { reduced: reducedMotion });
+  const navHint = slideHint($(".field-search .slide-hint"), { reduced: reducedMotion });
+  function swapHead(show, hide) {
+    hide.hidden = true;
+    show.hidden = false;
+    if (dialog.open) show.animate([pose({ opacity: 0, translate: "0 -4px" }), pose({ opacity: 1, translate: "0 0" })], { duration: BASE, easing: EASE_OUT });
+  }
+  function buildFilters() {
+    if (filterBar.querySelector(".filter-option")) return;
+    const groups = $$(".view:not(#view-search) .group[data-group]").map((g) => [g.dataset.group, (g.querySelector(".group-name") || g.querySelector(".group-title")).textContent.trim()]);
+    filterBar.insertAdjacentHTML("beforeend", trusted([["all", S.search.all], ...groups].map(([k, label]) => `<button type="button" class="filter-option" data-filter="${esc(k)}" aria-pressed="false">${esc(label)}</button>`).join("")));
+  }
+  function moveFilterLens() {
+    const on = filterBar.querySelector('.filter-option[aria-pressed="true"]');
+    if (!on) return;
+    filterBar.style.setProperty("--lens-x", `${on.offsetLeft}px`);
+    filterBar.style.setProperty("--lens-width", `${on.offsetWidth}px`);
+    const left = on.offsetLeft - 16;
+    const right = on.offsetLeft + on.offsetWidth + 16 - filterBar.clientWidth;
+    const behavior = reducedMotion() ? "auto" : "smooth";
+    if (left < filterBar.scrollLeft) filterBar.scrollTo({ left, behavior });
+    else if (right > filterBar.scrollLeft) filterBar.scrollTo({ left: right, behavior });
+    if (!filterBar.hasAttribute("data-ready")) requestAnimationFrame(() => filterBar.setAttribute("data-ready", ""));
+  }
   function openSearch() {
     if (searching) return searchInput.focus();
     settle();
@@ -767,11 +804,18 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       searchFade = null;
     }
     searching = true;
-    bar.dataset.searching = "";
-    tabbar.inert = true;
-    searchInput.tabIndex = 0;
-    $(".search-clear").tabIndex = 0;
-    $(".search-button").tabIndex = -1;
+    sheet.dataset.searching = "";
+    bar.inert = true;
+    swapHead(searchHead, headerRow);
+    buildFilters();
+    searchFilter = "all";
+    filterBar.removeAttribute("data-ready");
+    const names = $$("#view-adjust :is(.tile-title, .feature-title)").map((e) => e.textContent);
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+    searchHint.set(S.search.hint, names.slice(0, 12));
     searchInput.focus();
     search();
     arrive($("#view-search"));
@@ -779,11 +823,10 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   function closeSearch({ restoreFocus = true } = {}) {
     if (!searching) return;
     searching = false;
-    delete bar.dataset.searching;
-    tabbar.inert = false;
-    searchInput.tabIndex = -1;
-    $(".search-clear").tabIndex = -1;
-    $(".search-button").tabIndex = 0;
+    delete sheet.dataset.searching;
+    bar.inert = false;
+    searchHint.stop();
+    swapHead(headerRow, searchHead);
     const results = $("#view-search");
     const view = $(`[data-view="${currentTab}"]`);
     view.hidden = false;
@@ -794,6 +837,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       results.hidden = true;
       $(".results").innerHTML = trusted("");
       searchInput.value = "";
+      $(".search-field .search-clear").hidden = true;
     };
     if (dialog.open && !results.hidden) {
       searchFade?.cancel();
@@ -823,14 +867,17 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const n = hits.reduce((sum, h) => sum + h.n, 0);
     const none = fill(S.search.empty, { q: searchInput.value.trim() });
     $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
+    $(".search-field .search-clear").hidden = !searchInput.value;
+    for (const btn of filterBar.querySelectorAll(".filter-option")) btn.hidden = btn.dataset.filter !== "all" && !hits.some((h) => h.key === btn.dataset.filter);
+    filterBar.hidden = !n;
     if (!n) {
       results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
       return;
     }
     if (!hits.some((h) => h.key === searchFilter)) searchFilter = "all";
-    const chip = (key, label, count) => `<button type="button" class="chip filter-chip" data-filter="${esc(key)}" aria-pressed="${searchFilter === key}">${esc(label)}<span class="chip-count">${count}</span></button>`;
-    const filters = `<div class="search-filters" role="group" aria-label="${esc(S.search.filter)}">${chip("all", S.search.all, n)}${hits.map((h) => chip(h.key, h.label, h.n)).join("")}</div>`;
-    results.innerHTML = trusted(filters + hits
+    for (const btn of filterBar.querySelectorAll(".filter-option")) btn.setAttribute("aria-pressed", String(btn.dataset.filter === searchFilter));
+    requestAnimationFrame(moveFilterLens);
+    results.innerHTML = trusted(hits
       .filter((h) => searchFilter === "all" || h.key === searchFilter)
       .map(({ label, tiles, profiles }) => {
         return `<section class="group" aria-label="${esc(label)}">${searchFilter === "all" ? `<header class="group-header"><h3 class="group-title">${esc(label)}</h3></header>` : ""}
@@ -937,6 +984,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const box = $(".outline-out");
     const q = ($(".filter-input")?.value || "").trim().toLowerCase();
     if (navKind === "media") {
+      if (!q) navHint.set(S.navigator.search.media);
       $$("input[data-nav-kind]").forEach((r) => (r.checked = r.value === navKind));
       syncSegs();
       $("[data-nav-count]").hidden = true;
@@ -947,6 +995,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     untrack();
     let items = (navKind === "headings" ? headings(doc) : navKind === "landmarks" ? landmarks(doc) : links(doc)).slice(0, 400);
     const all = items.length;
+    if (!q) navHint.set(all ? S.search.hint : S.navigator.search[navKind], items.slice(0, 12).map((it) => it.name));
     if (q) items = items.filter((it) => `${it.name} ${it.href || ""} ${S.navigator.roles[it.role] || ""}`.toLowerCase().includes(q));
     navItems = items;
     $$("input[data-nav-kind]").forEach((r) => (r.checked = r.value === navKind));
@@ -1633,9 +1682,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
     if (t.matches("input[data-nav-kind]")) {
       navKind = t.value;
-      const f = $(".navigate-filter");
-      f.placeholder = S.navigator.search[navKind];
-      f.setAttribute("aria-label", S.navigator.search[navKind]);
+      $(".navigate-filter").setAttribute("aria-label", S.navigator.search[navKind]);
       renderOutline();
     }
   });
@@ -1665,8 +1712,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const filter = t.closest("[data-filter]");
     if (filter) {
       searchFilter = filter.dataset.filter;
-      search();
-      return $(`.search-filters [data-filter="${searchFilter}"]`)?.focus();
+      return search();
     }
     if (t.closest("[data-search-clear]")) {
       searchInput.value = "";
