@@ -1857,7 +1857,7 @@ kbd {
   inset-inline: var(--tab-bar-height) calc(var(--control-height) + var(--spacing-16));
   display: flex;
   align-items: center;
-  gap: 0.3em;
+  gap: var(--spacing-4);
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-15);
@@ -2430,7 +2430,7 @@ kbd {
   inset-inline-end: var(--spacing-12);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--spacing-2);
 }
 .step-dots i {
   width: var(--spacing-4);
@@ -3507,7 +3507,7 @@ kbd {
   background: var(--color-border-strong);
 }
 .outline--headings .outline-item {
-  gap: calc(var(--unit) * 0.625);
+  gap: var(--spacing-8);
 }
 .heading-level {
   flex: none;
