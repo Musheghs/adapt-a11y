@@ -19,6 +19,7 @@ import { trusted } from "../engine/trusted.js";
 import { points } from "../engine/summary.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const SUGGESTED = ["contrast", "textScale", "listen", "reader", "boldText", "captions", "reduceMotion"];
 const clone = (el) => el.outerHTML.replace(/ style="[^"]*"/g, "");
 const timing = (a) => (typeof a.effect?.getTiming === "function" ? a.effect.getTiming() : {});
 const progress = (a) => (typeof a.effect?.getComputedTiming === "function" ? a.effect.getComputedTiming().progress : null) ?? 1;
@@ -821,13 +822,12 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const view = $("#view-search");
     for (const v of $$(".view")) if (v !== view) v.hidden = true;
     view.hidden = false;
-    if (!words.length) {
-      results.innerHTML = trusted("");
-      $(".results-count").textContent = "";
-      return;
-    }
     const hits = [];
-    for (const g of $$(".view:not(#view-search) .group")) {
+    if (!words.length) {
+      const tiles = SUGGESTED.map((id) => $(`#view-adjust [data-tile="${id}"]`)).filter(Boolean);
+      hits.push({ label: S.search.suggested, tiles, profiles: [], n: tiles.length });
+    }
+    for (const g of words.length ? $$(".view:not(#view-search) .group") : []) {
       const tiles = [...g.querySelectorAll(".tiles > [data-search], .settings-row[data-search], .feature[data-search]")].filter((t) =>
         words.every((w) => (t.dataset.search || "").includes(w)),
       );
@@ -836,7 +836,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
     const n = hits.reduce((sum, h) => sum + h.n, 0);
     const none = fill(S.search.empty, { q: searchInput.value.trim() });
-    $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
+    $(".results-count").textContent = !words.length ? "" : n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
     if (!n) {
       results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
       return;

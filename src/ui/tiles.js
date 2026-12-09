@@ -123,10 +123,11 @@ export function createTiles(ctx) {
   function actionTile({ id, iconName, action, info }) {
     const tt = uid("tt");
     const td = uid("td");
+    const tv = uid("tv");
     return `<div ${attrs({ class: "tile tile--action", "data-tile": id, "data-search": search(id) })}>
-      <button ${attrs({ type: "button", class: "tile-main", "data-action": action, "aria-labelledby": tt, "aria-describedby": td, "data-tip": T[id].desc })}>
+      <button ${attrs({ type: "button", class: "tile-main", "data-action": action, "aria-labelledby": `${tt} ${tv}`, "aria-describedby": td, "data-tip": T[id].desc })}>
         <span class="tile-icon" aria-hidden="true">${icon(iconName, { size: 16 })}</span>
-        <span class="tile-text"><span class="tile-title" id="${tt}">${esc(T[id].title)}</span> <span class="tile-value">${esc(V.open)} ${icon("arrow-up-right", { size: 12 })}</span></span>
+        <span class="tile-text"><span class="tile-title" id="${tt}">${esc(T[id].title)}</span> <span class="tile-value" id="${tv}">${esc(V.open)} ${icon("arrow-up-right", { size: 12 })}</span></span>
       </button>
       ${info ? about(id, T[id].title) : ""}
       <span class="sr-only" id="${td}">${esc(T[id].desc)}</span>

@@ -119,7 +119,6 @@
   --color-surface: var(--gray-3);
   --color-surface-hover: var(--gray-4);
   --color-surface-pressed: var(--gray-5);
-  --color-surface-nested: var(--color-background);
   --color-segment-thumb: #ffffff;
   --shadow-segment-thumb: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04);
   --color-fill: rgb(0 0 51 / 0.06);
@@ -217,7 +216,6 @@
   --color-surface: var(--gray-3);
   --color-surface-hover: var(--gray-4);
   --color-surface-pressed: var(--gray-5);
-  --color-surface-nested: var(--color-surface-hover);
   --color-segment-thumb: var(--gray-7);
   --shadow-segment-thumb: 0 1px 3px rgb(0 0 0 / 0.3);
   --color-fill: rgb(221 234 248 / 0.08);
@@ -2038,15 +2036,6 @@ kbd {
   flex-direction: column;
   gap: var(--spacing-2);
   margin-top: var(--spacing-20);
-  padding: var(--spacing-4);
-  border-radius: var(--radius-inner);
-  background: var(--color-surface);
-}
-.group-list :is(.tile, .feature, .settings-card) {
-  --state-base: var(--color-surface-nested);
-}
-.group-list :is(.feature, .settings-card) {
-  background-color: var(--color-surface-nested);
 }
 .fold-heading {
   margin: 0;
@@ -2062,11 +2051,11 @@ kbd {
 [data-open] > .fold {
   height: auto;
 }
-.group--fold .fold-content {
-  padding: 0;
+.group-toggle {
+  border-radius: var(--radius-inner);
 }
-.group-list :is(.tile, .feature, .settings-card, .note) {
-  border-radius: var(--radius-nested);
+.group--fold .fold-content {
+  padding: var(--spacing-4) 0 var(--spacing-16);
 }
 
 :is(.group-toggle, .issue-toggle, .outline-item, .language-option) {

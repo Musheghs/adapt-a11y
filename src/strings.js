@@ -83,6 +83,7 @@ export const STRINGS = {
     emptyHint: "Check the spelling, or try a different word.",
     clear: "Clear Search",
     hint: "Search",
+    suggested: "Suggested",
     results: "{n} results",
     one: "1 result",
   },
