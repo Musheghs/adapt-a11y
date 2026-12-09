@@ -165,7 +165,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
             <button type="button" class="search-button" data-action="search-open" aria-label="${esc(S.search.open)}" aria-keyshortcuts="/">${icon("search", { size: 20 })}</button>
             <input id="adapt-search" class="search-input" type="search" placeholder=" " aria-label="${esc(S.search.placeholder)}" autocomplete="off" spellcheck="false" tabindex="-1">
             <span class="slide-hint" aria-hidden="true"></span>
-            <button type="button" class="search-clear" data-action="search-close" aria-label="${esc(S.search.close)}" tabindex="-1">${icon("x", { size: 16 })}</button>
+            <button type="button" class="search-clear" data-action="search-close" aria-label="${esc(S.search.close)}" tabindex="-1">${icon("x", { size: 12 })}</button>
           </div>
         </div>
 
@@ -181,7 +181,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
                   <div class="field-search">
                     ${icon("search", { size: 16 })}
                     <input class="filter-input navigate-filter" type="search" placeholder="${esc(S.navigator.search.headings)}" aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
-                    <button type="button" class="icon-button icon-button--ghost field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 16 })}</button>
+                    <button type="button" class="search-clear field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 12 })}</button>
                   </div>
                 </div>
                 <p class="view-description" data-nav-count></p>
@@ -1223,7 +1223,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       </button></li>`;
     };
     return `<p class="tray-note tray-note--top">${icon("info", { size: 16 })}<span data-translate-note>${esc(translateNote())}</span></p>
-      <div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}" autocomplete="off" spellcheck="false"><button type="button" class="icon-button icon-button--ghost field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 16 })}</button></div>
+      <div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}" autocomplete="off" spellcheck="false"><button type="button" class="search-clear field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 12 })}</button></div>
       <ul class="language-list" aria-label="${esc(T.languages)}">${[opt(""), ...preferred.map(opt), ...rest.map(opt)].join("")}</ul>`;
   }
 

@@ -1967,7 +1967,7 @@ kbd {
   display: none;
 }
 .search-input,
-.search-clear {
+.nav-bar .search-clear {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -1988,7 +1988,7 @@ kbd {
 .nav-bar[data-searching] .search-clear:active {
   transition-duration: var(--duration-slow), 0s, var(--duration-slow), var(--duration-press);
 }
-.search-clear {
+.nav-bar .search-clear {
   margin-inline-end: var(--spacing-12);
 }
 .nav-bar[data-searching] .tab-bar {
@@ -3492,11 +3492,22 @@ kbd {
   display: none;
 }
 .field-search:has(.field-clear:not([hidden])) .filter-input {
-  padding-inline-end: calc(var(--control-height) + var(--spacing-4));
+  padding-inline-end: calc(var(--icon-size-20) + var(--spacing-16));
 }
 .field-clear {
   position: absolute;
-  inset-inline-end: 0;
+  inset-inline-end: var(--spacing-8);
+}
+.root .search-clear {
+  width: var(--icon-size-20);
+  min-width: var(--icon-size-20);
+  height: var(--icon-size-20);
+  --state-base: var(--color-text-tertiary);
+  color: var(--color-background);
+}
+.root .search-clear .icon {
+  width: var(--icon-size-12);
+  height: var(--icon-size-12);
 }
 .filter-input:focus {
   outline: none;
