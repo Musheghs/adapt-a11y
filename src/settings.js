@@ -93,20 +93,20 @@ export const SETTINGS = [
 ];
 
 const PALETTE = {
-  lowVision: { color: "#c62828", fg: "#c62828", bg: "linear-gradient(135deg, #ffffff, #dcdde1)", ring: true },
-  colorBlind: { color: "#0072b2", fg: "#ffffff", bg: "linear-gradient(135deg, #0072b2, #d55e00)" },
-  dyslexia: { color: "#c62828", fg: "#ffffff", bg: "linear-gradient(135deg, #880e4f, #c62828, #ff7043)" },
-  adhd: { color: "#e65100", fg: "#ffffff", bg: "linear-gradient(135deg, #bf360c, #f57c00)" },
-  seizure: { color: "#6a1b9a", fg: "#ffffff", bg: "linear-gradient(135deg, #4a148c, #8e24aa)" },
-  hearing: { color: "#00838f", fg: "#ffffff", bg: "linear-gradient(135deg, #00838f, #7cb342)" },
-  motor: { color: "#005a9c", fg: "#ffffff", bg: "linear-gradient(135deg, #005a9c 35%, #28c9b7)" },
-  keyboard: { color: "#595959", fg: "#ffffff", bg: "linear-gradient(135deg, #3a3a3a, #6b6b6b)" },
-  cognitive: { color: "#a35a00", fg: "#ffffff", bg: "linear-gradient(135deg, #a35a00, #e8a317)" },
-  blind: { color: "#1a237e", fg: "#ffffff", bg: "linear-gradient(135deg, #0d1447, #3949ab)" },
-  aging: { color: "#2e7d32", fg: "#ffffff", bg: "linear-gradient(135deg, #1b5e20, #66bb6a)" },
-  lightSensitivity: { color: "#37474f", fg: "#ffffff", bg: "linear-gradient(135deg, #263238, #78909c)" },
-  autism: { color: "#00796b", fg: "#ffffff", bg: "linear-gradient(135deg, #004d40, #4db6ac)" },
-  secondLanguage: { color: "#ad1457", fg: "#ffffff", bg: "linear-gradient(135deg, #880e4f, #f06292)" },
+  lowVision: { color: "var(--red-9)", fg: "var(--red-9)", bg: "var(--white)", ring: true },
+  colorBlind: { color: "var(--blue-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--blue-9), var(--orange-9))" },
+  dyslexia: { color: "var(--crimson-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--crimson-9), var(--red-9))" },
+  adhd: { color: "var(--orange-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--orange-9), var(--amber-9))" },
+  seizure: { color: "var(--purple-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--purple-9), var(--plum-9))" },
+  hearing: { color: "var(--teal-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--teal-9), var(--grass-9))" },
+  motor: { color: "var(--blue-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--blue-9), var(--cyan-9))" },
+  keyboard: { color: "var(--gray-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--gray-9), var(--gray-10))" },
+  cognitive: { color: "var(--brown-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--brown-9), var(--amber-9))" },
+  blind: { color: "var(--indigo-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--indigo-9), var(--iris-9))" },
+  aging: { color: "var(--green-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--green-9), var(--grass-9))" },
+  lightSensitivity: { color: "var(--iris-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--iris-9), var(--violet-9))" },
+  autism: { color: "var(--jade-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--jade-9), var(--teal-9))" },
+  secondLanguage: { color: "var(--pink-9)", fg: "var(--white)", bg: "linear-gradient(135deg, var(--pink-9), var(--crimson-9))" },
 };
 const tg = (key) => PALETTE[key];
 
