@@ -4,7 +4,7 @@ import { esc, pill, segmented } from "./controls.js";
 import { createTiles } from "./tiles.js";
 import { createReaderView } from "./reader.js";
 import { slideHint } from "./hint.js";
-import { EASE, EASE_OUT, FAST, BASE, SLOW, tween } from "./motion.js";
+import { EASE, EASE_OUT, EASE_IN, FADE_IN, FAST, BASE, SLOW, tween } from "./motion.js";
 import { spring } from "../engine/spring.js";
 import { BY_KEY, PROFILES, DEFAULTS, activeCount, profileIsOn } from "../settings.js";
 import { fill } from "../strings.js";
@@ -401,7 +401,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     if (changed && !rendered) renderTab();
   }
 
-  const TAB_EASE = spring(11, 560, "cubic-bezier(0.2, 0, 0, 1)");
   let sliding = [];
   function settle() {
     const ends = sliding;
@@ -455,9 +454,10 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       track(inn.animate([move(fromPx + sign * w), move(0)], opts));
       return;
     }
-    const shift = unit() * 1.1;
-    done(out.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-sign * shift * 0.5}px)` }], { duration: 150, easing: EASE, fill: "forwards" }));
-    track(inn.animate([{ opacity: 0, transform: `translateX(${sign * shift}px)` }, { opacity: 1, transform: "none" }], { duration: 560, delay: 80, easing: TAB_EASE, fill: "backwards" }));
+    done(out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: FADE_IN, fill: "forwards" }));
+    track(inn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 90, easing: FADE_IN, fill: "backwards" }));
+    const body = inn.querySelector(".view-body");
+    if (body) cascade([...body.children], { base: 90, step: 32, max: 5, from: 10 });
   }
 
   const prerender = (name) => {
@@ -649,7 +649,9 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const anims = [body.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: ms, easing: open ? FOLD_OPEN : FOLD_CLOSE })];
     const content = body.querySelector(".fold-content");
     if (open) {
-      anims.push(content.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 100, easing: EASE_OUT, fill: "backwards" }));
+      anims.push(content.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 60, easing: FADE_IN, fill: "backwards" }));
+      const items = content.querySelectorAll(":scope > .tiles > *, :scope > .features > *, :scope > .settings-card, :scope > .profiles > *, :scope > :not(.tiles, .features, .profiles)");
+      anims.push(...cascade(items, { base: 40, step: 26, max: 10, from: 12 }));
       reveal(box, to);
     } else {
       anims.push(content.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: EASE, fill: "forwards" }));
@@ -717,8 +719,23 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   $$(".scroller").forEach((sc) => sc.addEventListener("scroll", () => hideTip(), { passive: true }));
 
   let searching = false;
-  function arrive(view) {
-    view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BASE, easing: EASE });
+  function arrive(view, delay = 0) {
+    view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BASE, delay, easing: FADE_IN, fill: "backwards" });
+  }
+  function leave(view, then) {
+    if (!live() || reducedMotion()) return then();
+    const a = view.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: `0 ${-unit() * 0.375}px` }], { duration: 100, easing: FADE_IN, fill: "forwards" });
+    view.leaving = a;
+    a.onfinish = () => {
+      if (view.leaving !== a) return;
+      view.leaving = null;
+      then();
+      a.cancel();
+    };
+  }
+  function cascade(els, { base = 0, step = 28, max = 8, from = 10, ms = 560 } = {}) {
+    if (!live() || reducedMotion()) return [];
+    return [...els].slice(0, max).map((el, i) => el.animate([{ translate: `0 ${from}px` }, { translate: "0 0" }], { duration: ms, delay: base + i * step, easing: FOLD_OPEN, fill: "backwards" }));
   }
   const live = () => dialog.open;
   const pose = (frame) => (reducedMotion() ? { opacity: frame.opacity } : frame);
@@ -784,7 +801,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     searchHint.set(S.search.hint, names.slice(0, 12));
     searchInput.focus();
     search();
-    arrive($("#view-search"));
+    arrive($("#view-search"), 90);
   }
   function closeSearch({ restoreFocus = true } = {}) {
     if (!searching) return;
@@ -797,7 +814,17 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     $(".search-button").tabIndex = 0;
     const results = $("#view-search");
     const view = $(`[data-view="${currentTab}"]`);
+    if (view.leaving) {
+      view.leaving.cancel();
+      view.leaving = null;
+    }
+    const wasHidden = view.hidden;
     view.hidden = false;
+    if (wasHidden && dialog.open) {
+      arrive(view, 90);
+      const body = view.querySelector(".view-body");
+      if (body) cascade([...body.children], { base: 90, step: 32, max: 5, from: 8 });
+    }
     const finish = () => {
       if (searching) return;
       searchFade = null;
@@ -808,7 +835,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     };
     if (dialog.open && !results.hidden) {
       searchFade?.cancel();
-      const fadeOut = results.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+      const fadeOut = results.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: FADE_IN, fill: "forwards" });
       searchFade = fadeOut;
       fadeOut.onfinish = () => searchFade === fadeOut && finish();
     } else finish();
@@ -820,7 +847,12 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const words = q.split(/\s+/).filter(Boolean);
     const results = $(".results");
     const view = $("#view-search");
-    for (const v of $$(".view")) if (v !== view) v.hidden = true;
+    const entering = view.hidden;
+    for (const v of $$(".view")) {
+      if (v === view || v.hidden || v.leaving) continue;
+      if (entering) leave(v, () => searching && (v.hidden = true));
+      else v.hidden = true;
+    }
     view.hidden = false;
     const hits = [];
     if (!words.length) {
@@ -1620,7 +1652,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       $(".tray-body").innerHTML = trusted("");
     };
     trayLayer.classList.add("is-closing");
-    setTimeout(finish, BASE);
+    setTimeout(finish, SLOW);
     if (restore && from?.isConnected) from.focus({ preventScroll: true });
   }
 
@@ -2002,7 +2034,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
         dialog.animate([{ boxShadow: from?.shadow ?? m.ring }, { boxShadow: m.shadow }], { duration: Math.min(dur, 420), easing: EASE }),
         dialog.animate([from?.shape ?? m.small, m.full], { duration: dur, easing: OPEN_EASE }),
         dialog.animate([{ backgroundColor: from?.bg ?? m.blue }, { backgroundColor: m.bg }], { duration: 160, easing: EASE }),
-        sheet.animate([{ opacity: from?.content ?? 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: from ? 0 : 150, easing: EASE_OUT, fill: "backwards" }),
+        sheet.animate([{ opacity: from?.content ?? 0 }, { opacity: 1 }], { duration: 300, delay: from ? 0 : 70, easing: FADE_IN, fill: "backwards" }),
       ];
     }
   }
@@ -2033,7 +2065,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   function stagger() {
     if (reducedMotion() || isSheet()) return;
     const body = $(`[data-view="${currentTab}"] .view-body`);
-    rise([$(".panel-header"), ...(body ? [...body.children] : [])], { step: 34, max: 6, from: 10, base: 190 });
+    cascade([$(".panel-header"), ...(body ? [...body.children] : []), $(".nav-bar")], { base: 70, step: 40, max: 6, from: 14, ms: 640 });
   }
 
   let pull = null;

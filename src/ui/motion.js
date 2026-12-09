@@ -1,5 +1,7 @@
 export const EASE = "cubic-bezier(0.2, 0, 0, 1)";
 export const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+export const EASE_IN = "cubic-bezier(0.3, 0, 0.8, 0.15)";
+export const FADE_IN = "cubic-bezier(0, 0, 0.2, 1)";
 export const FAST = 120;
 export const BASE = 200;
 export const SLOW = 280;

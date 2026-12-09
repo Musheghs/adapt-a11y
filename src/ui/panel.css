@@ -80,6 +80,7 @@
   --launcher-tab-offset: 64px;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
   --duration-press: 80ms;
   --duration-fast: 120ms;
   --duration-base: 200ms;
@@ -1792,13 +1793,24 @@ kbd {
 .tab[aria-selected="true"] {
   --tab-color: var(--color-accent-text);
 }
+.tab {
+  --state-hover: 0%;
+  --state-press: 0%;
+}
+@media (hover: hover) {
+  .tab:not([aria-selected="true"]):hover :is(.tab-icon, .tab-label) {
+    opacity: 0.6;
+  }
+}
 .tab:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 .tab-icon,
 .tab-label {
-  transition: scale 520ms var(--ease-spring, var(--easing-enter));
+  transition:
+    scale 520ms var(--ease-spring, var(--easing-enter)),
+    opacity var(--duration-base) var(--easing-standard);
 }
 .tab:active :is(.tab-icon, .tab-label) {
   scale: calc(1 - 0.06 * var(--motion-scale));
@@ -1955,14 +1967,21 @@ kbd {
   visibility: hidden;
   transition:
     opacity var(--duration-fast) var(--easing-standard),
-    visibility 0s var(--duration-fast);
+    visibility 0s var(--duration-fast),
+    background-color var(--duration-slow) var(--easing-standard),
+    scale var(--duration-slow) var(--easing-enter);
 }
 .nav-bar[data-searching] :is(.search-input, .search-clear) {
   opacity: 1;
   visibility: visible;
   transition:
     opacity var(--duration-slow) var(--easing-standard) 140ms,
-    visibility 0s;
+    visibility 0s,
+    background-color var(--duration-slow) var(--easing-standard),
+    scale var(--duration-slow) var(--easing-enter);
+}
+.nav-bar[data-searching] .search-clear:active {
+  transition-duration: var(--duration-slow), 0s, var(--duration-slow), var(--duration-press);
 }
 .search-clear {
   margin-inline-end: var(--spacing-12);
@@ -2041,25 +2060,32 @@ kbd {
   border-radius: var(--radius-wrapper);
   background: var(--color-background);
   box-shadow: 0 0 0 1px var(--color-border);
-  animation: tray-in var(--duration-slow) var(--easing-enter);
+  animation: tray-in var(--duration-slower) var(--ease-spring, var(--easing-enter));
 }
 @keyframes tray-in {
   from {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing-16) * var(--motion-scale)));
+    opacity: var(--motion-scale);
+    transform: translateY(calc((100% + var(--spacing-8)) * var(--motion-scale)));
   }
 }
 .tray-layer.is-closing .tray {
-  animation: tray-out var(--duration-base) var(--easing-standard) forwards;
+  animation: tray-out var(--duration-slow) var(--easing-exit) forwards;
 }
 .tray-layer.is-closing .tray-scrim {
   animation: fade-out var(--duration-base) var(--easing-standard) forwards;
 }
 @keyframes tray-out {
   to {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing-12) * var(--motion-scale)));
+    opacity: var(--motion-scale);
+    transform: translateY(calc((100% + var(--spacing-8)) * var(--motion-scale)));
   }
+}
+.sheet {
+  transform-origin: 50% 0;
+  transition: scale var(--duration-slower) var(--ease-spring, var(--easing-enter));
+}
+.panel[data-tray] .sheet {
+  scale: calc(1 - 0.04 * var(--motion-scale));
 }
 .tray-head {
   flex: none;
@@ -2401,6 +2427,12 @@ kbd {
 :is(.tile, .feature)[data-on] .tile-icon {
   background: var(--color-accent);
   color: var(--color-on-solid);
+  animation: icon-on var(--duration-slower) var(--ease-spring, var(--easing-enter));
+}
+@keyframes icon-on {
+  from {
+    scale: calc(1 - 0.2 * var(--motion-scale));
+  }
 }
 
 .profiles {
@@ -2865,7 +2897,7 @@ kbd {
   background: var(--color-switch-thumb);
   box-shadow: var(--shadow-switch-thumb);
   transition:
-    translate var(--duration-slow) var(--easing-enter),
+    translate var(--duration-slower) var(--ease-spring, var(--easing-enter)),
     width var(--duration-base) var(--easing-standard);
 }
 .switch[aria-checked="true"] {
