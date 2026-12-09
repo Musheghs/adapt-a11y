@@ -1793,12 +1793,17 @@ kbd {
 .tab[aria-selected="true"] {
   --tab-color: var(--color-accent-text);
 }
-.tab {
+.tab,
+.segmented-option {
   --state-hover: 0%;
   --state-press: 0%;
 }
+.segmented-option > span {
+  transition: opacity var(--duration-base) var(--easing-standard);
+}
 @media (hover: hover) {
-  .tab:not([aria-selected="true"]):hover :is(.tab-icon, .tab-label) {
+  .tab:not([aria-selected="true"]):hover :is(.tab-icon, .tab-label),
+  .segmented-option:not(:has(input:checked)):hover > span {
     opacity: 0.6;
   }
 }
@@ -3484,7 +3489,14 @@ kbd {
   opacity: 1;
 }
 .filter-input::-webkit-search-cancel-button {
-  cursor: pointer;
+  display: none;
+}
+.field-search:has(.field-clear:not([hidden])) .filter-input {
+  padding-inline-end: calc(var(--control-height) + var(--spacing-4));
+}
+.field-clear {
+  position: absolute;
+  inset-inline-end: 0;
 }
 .filter-input:focus {
   outline: none;

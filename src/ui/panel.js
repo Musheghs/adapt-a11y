@@ -181,6 +181,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
                   <div class="field-search">
                     ${icon("search", { size: 16 })}
                     <input class="filter-input navigate-filter" type="search" placeholder="${esc(S.navigator.search.headings)}" aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
+                    <button type="button" class="icon-button icon-button--ghost field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 16 })}</button>
                   </div>
                 </div>
                 <p class="view-description" data-nav-count></p>
@@ -1222,7 +1223,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       </button></li>`;
     };
     return `<p class="tray-note tray-note--top">${icon("info", { size: 16 })}<span data-translate-note>${esc(translateNote())}</span></p>
-      <div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}" autocomplete="off" spellcheck="false"></div>
+      <div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}" autocomplete="off" spellcheck="false"><button type="button" class="icon-button icon-button--ghost field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 16 })}</button></div>
       <ul class="language-list" aria-label="${esc(T.languages)}">${[opt(""), ...preferred.map(opt), ...rest.map(opt)].join("")}</ul>`;
   }
 
@@ -1687,6 +1688,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const t = e.target;
     if (t.matches('input[type="range"][data-key]')) setFrom(t);
     if (t === searchInput) search();
+    if (t.matches(".filter-input")) t.parentElement.querySelector(".field-clear")?.toggleAttribute("hidden", !t.value);
     if (t.matches(".filter-input:not(.language-filter)")) renderOutline();
     if (t.matches(".language-filter")) {
       const q = t.value.trim().toLowerCase();
@@ -1711,11 +1713,11 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       return searchInput.focus();
     }
 
-    if (t.closest("[data-nav-clear]")) {
-      const f = $(".navigate-filter");
-      f.value = "";
-      renderOutline();
-      return f.focus();
+    const clearing = t.closest("[data-field-clear]") ? t.closest(".field-search").querySelector(".filter-input") : t.closest("[data-nav-clear]") ? $(".navigate-filter") : null;
+    if (clearing) {
+      clearing.value = "";
+      clearing.dispatchEvent(new Event("input", { bubbles: true }));
+      return clearing.focus();
     }
 
     const profile = t.closest("[data-profile]");
