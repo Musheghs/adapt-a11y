@@ -2034,8 +2034,30 @@ kbd {
 .group-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
   margin-top: var(--spacing-20);
+}
+.group-list > .group--fold {
+  position: relative;
+}
+.group-list > .group--fold + .group--fold::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--spacing-12);
+  top: 0;
+  height: 1px;
+  background: var(--color-border);
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--easing-standard);
+}
+@media (hover: hover) {
+  .group-list > .group--fold:has(> .fold-heading > .group-toggle:hover)::before,
+  .group-list > .group--fold:not([data-open]):has(> .fold-heading > .group-toggle:hover) + .group--fold::before {
+    opacity: 0;
+  }
+}
+.group-list > .group--fold:has(> .fold-heading > .group-toggle:focus-visible)::before,
+.group-list > .group--fold:not([data-open]):has(> .fold-heading > .group-toggle:focus-visible) + .group--fold::before {
+  opacity: 0;
 }
 .fold-heading {
   margin: 0;
