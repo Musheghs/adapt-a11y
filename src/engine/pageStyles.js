@@ -281,6 +281,8 @@ ${html("crossing")}::view-transition-group(*), ${html("crossing")}::view-transit
   animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
+${html("crossing")}::view-transition-group(adapt-panel), ${html("crossing")}::view-transition-group(adapt-widget), ${html("crossing")}::view-transition-new(adapt-panel), ${html("crossing")}::view-transition-new(adapt-widget) { animation: none; }
+${html("crossing")}::view-transition-old(adapt-panel), ${html("crossing")}::view-transition-old(adapt-widget) { display: none; }
 ${html("crossing", "settle")}::view-transition-group(root) { animation-duration: 560ms; }
 ${html("crossing", "settle")}::view-transition-old(root) {
   animation: adapt-settle-out 220ms cubic-bezier(0.4, 0, 0.6, 1) both;

@@ -119,6 +119,7 @@
   --color-surface: var(--gray-3);
   --color-surface-hover: var(--gray-4);
   --color-surface-pressed: var(--gray-5);
+  --color-surface-nested: var(--color-background);
   --color-fill: rgb(0 0 51 / 0.06);
   --color-fill-hover: rgb(0 0 45 / 0.09);
   --color-fill-pressed: rgb(0 9 50 / 0.12);
@@ -214,6 +215,7 @@
   --color-surface: var(--gray-3);
   --color-surface-hover: var(--gray-4);
   --color-surface-pressed: var(--gray-5);
+  --color-surface-nested: var(--color-surface-hover);
   --color-fill: rgb(221 234 248 / 0.08);
   --color-fill-hover: rgb(216 244 246 / 0.11);
   --color-fill-pressed: rgb(221 234 248 / 0.16);
@@ -1480,7 +1482,7 @@ kbd {
     transition-duration: var(--duration-press);
   }
 }
-.tab,
+.tab[aria-selected="true"],
 .segmented-option:has(input:checked) {
   --state-hover: 0%;
   --state-press: 0%;
@@ -1586,6 +1588,11 @@ kbd {
 .tab[aria-selected="true"] {
   --tab-color: var(--color-accent-text);
 }
+@media (hover: hover) and (forced-colors: none) {
+  .tab:not([aria-selected="true"]):hover {
+    background-color: var(--color-fill);
+  }
+}
 .tab:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
@@ -1593,11 +1600,6 @@ kbd {
 .tab-icon,
 .tab-label {
   transition: scale 520ms var(--ease-spring, var(--easing-enter));
-}
-@media (hover: hover) {
-  .tab:hover :is(.tab-icon, .tab-label) {
-    scale: calc(1 + 0.06 * var(--motion-scale));
-  }
 }
 .tab:active :is(.tab-icon, .tab-label) {
   scale: calc(1 - 0.06 * var(--motion-scale));
@@ -1993,10 +1995,10 @@ kbd {
   background: var(--color-surface);
 }
 .group-list :is(.tile, .feature, .settings-card) {
-  --state-base: var(--color-background);
+  --state-base: var(--color-surface-nested);
 }
 .group-list :is(.feature, .settings-card) {
-  background-color: var(--color-background);
+  background-color: var(--color-surface-nested);
 }
 .fold-heading {
   margin: 0;
