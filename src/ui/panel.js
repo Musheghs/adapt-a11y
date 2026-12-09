@@ -166,7 +166,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
             <span class="slide-hint" aria-hidden="true"></span>
             <button type="button" class="search-clear" data-action="search-close" aria-label="${esc(S.search.close)}" tabindex="-1">${icon("x", { size: 16 })}</button>
           </div>
-          <div class="filter-bar" role="group" aria-label="${esc(S.search.filter)}"><span class="filter-lens" aria-hidden="true"></span></div>
         </div>
 
         <div class="views">
@@ -762,25 +761,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
   }
   let searchFade = null;
-  const filterBar = $(".filter-bar");
   const searchHint = slideHint($(".searchbox .slide-hint"), { reduced: reducedMotion });
-  function buildFilters() {
-    if (filterBar.querySelector(".filter-option")) return;
-    const groups = $$(".view:not(#view-search) .group[data-group]").map((g) => [g.dataset.group, (g.querySelector(".group-name") || g.querySelector(".group-title")).textContent.trim()]);
-    filterBar.insertAdjacentHTML("beforeend", trusted([["all", S.search.all], ...groups].map(([k, label]) => `<button type="button" class="filter-option" data-filter="${esc(k)}" aria-pressed="false">${esc(label)}</button>`).join("")));
-  }
-  function moveFilterLens() {
-    const on = filterBar.querySelector('.filter-option[aria-pressed="true"]');
-    if (!on) return;
-    filterBar.style.setProperty("--lens-x", `${on.offsetLeft}px`);
-    filterBar.style.setProperty("--lens-width", `${on.offsetWidth}px`);
-    const left = on.offsetLeft - 16;
-    const right = on.offsetLeft + on.offsetWidth + 16 - filterBar.clientWidth;
-    const behavior = reducedMotion() ? "auto" : "smooth";
-    if (left < filterBar.scrollLeft) filterBar.scrollTo({ left, behavior });
-    else if (right > filterBar.scrollLeft) filterBar.scrollTo({ left: right, behavior });
-    if (!filterBar.hasAttribute("data-ready")) requestAnimationFrame(() => filterBar.setAttribute("data-ready", ""));
-  }
   function openSearch() {
     if (searching) return searchInput.focus();
     settle();
@@ -794,9 +775,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     searchInput.tabIndex = 0;
     $(".search-clear").tabIndex = 0;
     $(".search-button").tabIndex = -1;
-    buildFilters();
-    searchFilter = "all";
-    filterBar.removeAttribute("data-ready");
     const names = $$("#view-adjust :is(.tile-title, .feature-title)").map((e) => e.textContent);
     for (let i = names.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -836,7 +814,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     if (restoreFocus) $(".search-button").focus();
   }
 
-  let searchFilter = "all";
   function search() {
     const q = searchInput.value.trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
@@ -844,6 +821,11 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const view = $("#view-search");
     for (const v of $$(".view")) if (v !== view) v.hidden = true;
     view.hidden = false;
+    if (!words.length) {
+      results.innerHTML = trusted("");
+      $(".results-count").textContent = "";
+      return;
+    }
     const hits = [];
     for (const g of $$(".view:not(#view-search) .group")) {
       const tiles = [...g.querySelectorAll(".tiles > [data-search], .settings-row[data-search], .feature[data-search]")].filter((t) =>
@@ -855,19 +837,13 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const n = hits.reduce((sum, h) => sum + h.n, 0);
     const none = fill(S.search.empty, { q: searchInput.value.trim() });
     $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
-    for (const btn of filterBar.querySelectorAll(".filter-option")) btn.hidden = btn.dataset.filter !== "all" && !hits.some((h) => h.key === btn.dataset.filter);
-    filterBar.toggleAttribute("data-empty", !n);
     if (!n) {
       results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
       return;
     }
-    if (!hits.some((h) => h.key === searchFilter)) searchFilter = "all";
-    for (const btn of filterBar.querySelectorAll(".filter-option")) btn.setAttribute("aria-pressed", String(btn.dataset.filter === searchFilter));
-    requestAnimationFrame(moveFilterLens);
     results.innerHTML = trusted(hits
-      .filter((h) => searchFilter === "all" || h.key === searchFilter)
       .map(({ label, tiles, profiles }) => {
-        return `<section class="group" aria-label="${esc(label)}">${searchFilter === "all" ? `<header class="group-header"><h3 class="group-title">${esc(label)}</h3></header>` : ""}
+        return `<section class="group" aria-label="${esc(label)}"><header class="group-header"><h3 class="group-title">${esc(label)}</h3></header>
           ${profiles.length ? `<div class="profiles">${profiles.map(clone).join("")}</div>` : ""}
           ${tiles.length ? `<div class="tiles">${tiles.map((t) => (t.classList.contains("settings-row") ? `<div class="settings-card">${clone(t)}</div>` : clone(t))).join("")}</div>` : ""}
         </section>`;
@@ -1696,11 +1672,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       return;
     }
 
-    const filter = t.closest("[data-filter]");
-    if (filter) {
-      searchFilter = filter.dataset.filter;
-      return search();
-    }
     if (t.closest("[data-search-clear]")) {
       searchInput.value = "";
       search();
