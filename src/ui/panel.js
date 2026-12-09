@@ -804,6 +804,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     if (restoreFocus) $(".search-button").focus();
   }
 
+  let searchFilter = "all";
   function search() {
     const q = searchInput.value.trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
@@ -811,25 +812,28 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const view = $("#view-search");
     for (const v of $$(".view")) if (v !== view) v.hidden = true;
     view.hidden = false;
-    if (!words.length) {
-      results.innerHTML = trusted(`<div class="search-start">${suggestions(S.search.suggest, "")}</div>`);
-      $(".results-count").textContent = "";
-      return;
-    }
     const hits = [];
     for (const g of $$(".view:not(#view-search) .group")) {
       const tiles = [...g.querySelectorAll(".tiles > [data-search], .settings-row[data-search], .feature[data-search]")].filter((t) =>
         words.every((w) => (t.dataset.search || "").includes(w)),
       );
       const profiles = g.dataset.group === "profiles" ? [...g.querySelectorAll(".profile")].filter((p) => words.every((w) => `${p.textContent} ${p.dataset.tip}`.toLowerCase().includes(w))) : [];
-      if (tiles.length || profiles.length) hits.push({ g, tiles, profiles });
+      if (tiles.length || profiles.length) hits.push({ key: g.dataset.group, label: (g.querySelector(".group-name") || g.querySelector(".group-title")).textContent, tiles, profiles, n: tiles.length + profiles.length });
     }
-    let n = 0;
-    results.innerHTML = trusted(hits
-      .map(({ g, tiles, profiles }) => {
-        n += tiles.length + profiles.length;
-        const label = (g.querySelector(".group-name") || g.querySelector(".group-title")).textContent;
-        return `<section class="group"><header class="group-header"><h3 class="group-title">${esc(label)}</h3></header>
+    const n = hits.reduce((sum, h) => sum + h.n, 0);
+    const none = fill(S.search.empty, { q: searchInput.value.trim() });
+    $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
+    if (!n) {
+      results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
+      return;
+    }
+    if (!hits.some((h) => h.key === searchFilter)) searchFilter = "all";
+    const chip = (key, label, count) => `<button type="button" class="chip filter-chip" data-filter="${esc(key)}" aria-pressed="${searchFilter === key}">${esc(label)}<span class="chip-count">${count}</span></button>`;
+    const filters = `<div class="search-filters" role="group" aria-label="${esc(S.search.filter)}">${chip("all", S.search.all, n)}${hits.map((h) => chip(h.key, h.label, h.n)).join("")}</div>`;
+    results.innerHTML = trusted(filters + hits
+      .filter((h) => searchFilter === "all" || h.key === searchFilter)
+      .map(({ label, tiles, profiles }) => {
+        return `<section class="group" aria-label="${esc(label)}">${searchFilter === "all" ? `<header class="group-header"><h3 class="group-title">${esc(label)}</h3></header>` : ""}
           ${profiles.length ? `<div class="profiles">${profiles.map(clone).join("")}</div>` : ""}
           ${tiles.length ? `<div class="tiles">${tiles.map((t) => (t.classList.contains("settings-row") ? `<div class="settings-card">${clone(t)}</div>` : clone(t))).join("")}</div>` : ""}
         </section>`;
@@ -848,16 +852,11 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       }
     }
     for (const r of results.querySelectorAll('input[type="radio"]')) r.name = `s-${r.name}`;
-    const none = fill(S.search.empty, { q: searchInput.value.trim() });
-    $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
-    $(".results-count").toggleAttribute("data-none", !n);
-    if (!n) results.innerHTML = trusted(`<div class="search-start search-start--none"><p class="search-none" aria-hidden="true">${esc(none)}</p>${suggestions(S.search.emptyHint, "search-none-note")}</div>`);
     refresh(store.get());
     rise(results.querySelectorAll(".group"), { step: 40, max: 6, from: 8 });
     $("#view-search .scroller").scrollTop = 0;
   }
 
-  const suggestions = (label, cls) => `<p class="${cls || "search-label"}">${esc(label)}</p><div class="chips">${S.search.examples.map((w) => `<button type="button" class="chip" data-suggest="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
   const nothing = (name, text) => `<div class="empty"><span class="empty-icon" aria-hidden="true">${icon(name, { size: 20 })}</span><p class="empty-title">${esc(text)}</p></div>`;
   let navKind = "headings";
   let navItems = [];
@@ -1663,9 +1662,14 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       return;
     }
 
-    const suggest = t.closest("[data-suggest]");
-    if (suggest) {
-      searchInput.value = suggest.dataset.suggest;
+    const filter = t.closest("[data-filter]");
+    if (filter) {
+      searchFilter = filter.dataset.filter;
+      search();
+      return $(`.search-filters [data-filter="${searchFilter}"]`)?.focus();
+    }
+    if (t.closest("[data-search-clear]")) {
+      searchInput.value = "";
       search();
       return searchInput.focus();
     }
