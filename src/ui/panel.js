@@ -147,18 +147,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
               <button type="button" class="icon-button icon-button--ghost" data-action="close" aria-label="${esc(S.close)}">${icon("x", { size: 16 })}</button>
             </div>
           </div>
-          <div class="search-head" hidden>
-            <div class="search-head-row">
-              <button type="button" class="icon-button icon-button--ghost search-back" data-action="search-close" aria-label="${esc(S.search.close)}">${icon("arrow-left", { size: 20 })}</button>
-              <div class="search-field">
-                ${icon("search", { size: 16 })}
-                <input id="adapt-search" class="search-input" type="search" placeholder=" " aria-label="${esc(S.search.placeholder)}" autocomplete="off" spellcheck="false">
-                <span class="slide-hint" aria-hidden="true"></span>
-                <button type="button" class="search-clear" data-search-clear aria-label="${esc(S.search.clearLabel)}" hidden>${icon("x", { size: 14 })}</button>
-              </div>
-            </div>
-            <div class="filter-bar" role="group" aria-label="${esc(S.search.filter)}"><span class="filter-lens" aria-hidden="true"></span></div>
-          </div>
         </div>
 
         <div class="nav-bar">
@@ -172,7 +160,13 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
               .join("")}
           </div>
           ${tabNames.map((t) => `<span class="sr-only" id="tab-${t}-count"></span>`).join("")}
-          <button type="button" class="search-button" data-action="search-open" aria-label="${esc(S.search.open)}" aria-keyshortcuts="/">${icon("search", { size: 20 })}</button>
+          <div class="searchbox">
+            <button type="button" class="search-button" data-action="search-open" aria-label="${esc(S.search.open)}" aria-keyshortcuts="/">${icon("search", { size: 20 })}</button>
+            <input id="adapt-search" class="search-input" type="search" placeholder=" " aria-label="${esc(S.search.placeholder)}" autocomplete="off" spellcheck="false" tabindex="-1">
+            <span class="slide-hint" aria-hidden="true"></span>
+            <button type="button" class="search-clear" data-action="search-close" aria-label="${esc(S.search.close)}" tabindex="-1">${icon("x", { size: 16 })}</button>
+          </div>
+          <div class="filter-bar" role="group" aria-label="${esc(S.search.filter)}"><span class="filter-lens" aria-hidden="true"></span></div>
         </div>
 
         <div class="views">
@@ -186,8 +180,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
                   ${segmented({ label: S.tabs.navigate, nameAttr: "nav-kind", navKind: "1", options: ["headings", "landmarks", "links", "media"].map((k) => ({ value: k, label: S.navigator[k] })) })}
                   <div class="field-search">
                     ${icon("search", { size: 16 })}
-                    <input class="filter-input navigate-filter" type="search" placeholder=" " aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
-                    <span class="slide-hint" aria-hidden="true"></span>
+                    <input class="filter-input navigate-filter" type="search" placeholder="${esc(S.navigator.search.headings)}" aria-label="${esc(S.navigator.search.headings)}" autocomplete="off" spellcheck="false">
                   </div>
                 </div>
                 <p class="view-description" data-nav-count></p>
@@ -769,16 +762,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
   }
   let searchFade = null;
-  const headerRow = $(".panel-header-row");
-  const searchHead = $(".search-head");
   const filterBar = $(".filter-bar");
-  const searchHint = slideHint($(".search-field .slide-hint"), { reduced: reducedMotion });
-  const navHint = slideHint($(".field-search .slide-hint"), { reduced: reducedMotion });
-  function swapHead(show, hide) {
-    hide.hidden = true;
-    show.hidden = false;
-    if (dialog.open) show.animate([pose({ opacity: 0, translate: "0 -4px" }), pose({ opacity: 1, translate: "0 0" })], { duration: BASE, easing: EASE_OUT });
-  }
+  const searchHint = slideHint($(".searchbox .slide-hint"), { reduced: reducedMotion });
   function buildFilters() {
     if (filterBar.querySelector(".filter-option")) return;
     const groups = $$(".view:not(#view-search) .group[data-group]").map((g) => [g.dataset.group, (g.querySelector(".group-name") || g.querySelector(".group-title")).textContent.trim()]);
@@ -804,9 +789,11 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       searchFade = null;
     }
     searching = true;
-    sheet.dataset.searching = "";
-    bar.inert = true;
-    swapHead(searchHead, headerRow);
+    bar.dataset.searching = "";
+    tabbar.inert = true;
+    searchInput.tabIndex = 0;
+    $(".search-clear").tabIndex = 0;
+    $(".search-button").tabIndex = -1;
     buildFilters();
     searchFilter = "all";
     filterBar.removeAttribute("data-ready");
@@ -823,10 +810,12 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   function closeSearch({ restoreFocus = true } = {}) {
     if (!searching) return;
     searching = false;
-    delete sheet.dataset.searching;
-    bar.inert = false;
+    delete bar.dataset.searching;
     searchHint.stop();
-    swapHead(headerRow, searchHead);
+    tabbar.inert = false;
+    searchInput.tabIndex = -1;
+    $(".search-clear").tabIndex = -1;
+    $(".search-button").tabIndex = 0;
     const results = $("#view-search");
     const view = $(`[data-view="${currentTab}"]`);
     view.hidden = false;
@@ -837,7 +826,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       results.hidden = true;
       $(".results").innerHTML = trusted("");
       searchInput.value = "";
-      $(".search-field .search-clear").hidden = true;
     };
     if (dialog.open && !results.hidden) {
       searchFade?.cancel();
@@ -867,9 +855,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const n = hits.reduce((sum, h) => sum + h.n, 0);
     const none = fill(S.search.empty, { q: searchInput.value.trim() });
     $(".results-count").textContent = n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
-    $(".search-field .search-clear").hidden = !searchInput.value;
     for (const btn of filterBar.querySelectorAll(".filter-option")) btn.hidden = btn.dataset.filter !== "all" && !hits.some((h) => h.key === btn.dataset.filter);
-    filterBar.hidden = !n;
+    filterBar.toggleAttribute("data-empty", !n);
     if (!n) {
       results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
       return;
@@ -984,7 +971,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const box = $(".outline-out");
     const q = ($(".filter-input")?.value || "").trim().toLowerCase();
     if (navKind === "media") {
-      if (!q) navHint.set(S.navigator.search.media);
       $$("input[data-nav-kind]").forEach((r) => (r.checked = r.value === navKind));
       syncSegs();
       $("[data-nav-count]").hidden = true;
@@ -995,7 +981,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     untrack();
     let items = (navKind === "headings" ? headings(doc) : navKind === "landmarks" ? landmarks(doc) : links(doc)).slice(0, 400);
     const all = items.length;
-    if (!q) navHint.set(all ? S.search.hint : S.navigator.search[navKind], items.slice(0, 12).map((it) => it.name));
     if (q) items = items.filter((it) => `${it.name} ${it.href || ""} ${S.navigator.roles[it.role] || ""}`.toLowerCase().includes(q));
     navItems = items;
     $$("input[data-nav-kind]").forEach((r) => (r.checked = r.value === navKind));
@@ -1682,7 +1667,9 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     }
     if (t.matches("input[data-nav-kind]")) {
       navKind = t.value;
-      $(".navigate-filter").setAttribute("aria-label", S.navigator.search[navKind]);
+      const f = $(".navigate-filter");
+      f.placeholder = S.navigator.search[navKind];
+      f.setAttribute("aria-label", S.navigator.search[navKind]);
       renderOutline();
     }
   });

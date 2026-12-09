@@ -1,6 +1,7 @@
-const EASE = "cubic-bezier(0.2, 0, 0, 1)";
+const EASE_IN = "cubic-bezier(0.22, 1, 0.36, 1)";
+const EASE_OUT = "cubic-bezier(0.55, 0, 0.45, 1)";
 
-export function slideHint(el, { reduced, every = 2800 }) {
+export function slideHint(el, { reduced, every = 3200 }) {
   const doc = el.ownerDocument;
   const lead = doc.createElement("span");
   const words = doc.createElement("span");
@@ -21,10 +22,10 @@ export function slideHint(el, { reduced, every = 2800 }) {
     if (!old) return;
     if (!animate) return old.remove();
     const move = !reduced();
-    const out = move ? [{ translate: "0 0", opacity: 1 }, { translate: "0 -100%", opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }];
-    const inn = move ? [{ translate: "0 100%", opacity: 0 }, { translate: "0 0", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }];
-    old.animate(out, { duration: 420, easing: EASE, fill: "forwards" }).onfinish = () => old.remove();
-    next.animate(inn, { duration: 420, easing: EASE, fill: "backwards" });
+    const out = move ? [{ translate: "0 0", opacity: 1 }, { translate: "0 -55%", opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }];
+    const inn = move ? [{ translate: "0 55%", opacity: 0 }, { translate: "0 0", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }];
+    old.animate(out, { duration: 460, easing: EASE_OUT, fill: "forwards" }).onfinish = () => old.remove();
+    next.animate(inn, { duration: 760, delay: 120, easing: EASE_IN, fill: "backwards" });
   }
 
   function tick() {

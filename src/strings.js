@@ -82,7 +82,6 @@ export const STRINGS = {
     empty: "No results for “{q}”",
     emptyHint: "Check the spelling, or try a different word.",
     clear: "Clear Search",
-    clearLabel: "Clear search text",
     hint: "Search",
     all: "All",
     filter: "Show results from",
