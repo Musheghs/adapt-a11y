@@ -3,6 +3,9 @@ import { esc, uid } from "./controls.js";
 import { fill } from "../strings.js";
 import { isVisible } from "../engine/a11y.js";
 import { trusted } from "../engine/trusted.js";
+import { articleToEpub } from "../engine/epub.js";
+
+const SEND_TO_KINDLE = "https://www.amazon.com/sendtokindle";
 
 const READER_THEMES = {
   light: { bg: "#ffffff", fg: "#1d1d1f", muted: "#6e6e73", link: "#0066cc", rule: "#d2d2d7", bar: "rgb(255 255 255 / 0.92)" },
@@ -55,6 +58,7 @@ export function createReaderView({ doc, mount, store, engine, S, stacks, onClose
           ${Object.keys(fonts).map((k) => `<option value="${k}">${esc(R.fonts[k])}</option>`).join("")}
         </select>${icon("chevron-down", { size: 14, cls: "icon reader-chevron" })}
       </span>
+      <button type="button" class="reader-listen reader-kindle" data-r="kindle" aria-label="${esc(R.kindleLabel)}">${icon("send", { size: 14 })}<span>${esc(R.kindle)}</span></button>
       ${engine.readerSupported ? `<button type="button" class="reader-listen" data-r="listen">${icon("play", { size: 14 })}<span>${esc(R.listen)}</span></button>` : ""}
     </div>
     <div class="reader-scroll">
@@ -132,6 +136,39 @@ export function createReaderView({ doc, mount, store, engine, S, stacks, onClose
     article.lang = doc.documentElement.lang || "";
   }
 
+  function sendToKindle() {
+    const copy = article.cloneNode(true);
+    copy.querySelector(".reader-meta")?.remove();
+    for (const img of copy.querySelectorAll("img")) {
+      const p = doc.createElement("p");
+      const em = doc.createElement("em");
+      em.textContent = img.alt;
+      p.append(em);
+      img.replaceWith(p);
+    }
+    for (const el of copy.querySelectorAll("*")) {
+      for (const a of [...el.attributes]) if (!["href", "colspan", "scope"].includes(a.name)) el.removeAttribute(a.name);
+    }
+    const title = copy.querySelector("h1")?.textContent.trim() || doc.title || location.hostname;
+    const source = doc.createElement("p");
+    const link = doc.createElement("a");
+    link.href = location.href;
+    link.textContent = location.hostname || location.href;
+    source.append(link);
+    copy.prepend(source);
+    copy.querySelector("h1") && copy.prepend(copy.querySelector("h1"));
+    const serializer = new XMLSerializer();
+    const body = [...copy.childNodes].map((n) => serializer.serializeToString(n)).join("");
+    const file = articleToEpub({ title, lang: article.lang, source: location.href, body });
+    const url = URL.createObjectURL(file);
+    const a = doc.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "article"}.epub`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    window.open(SEND_TO_KINDLE, "_blank", "noopener");
+  }
+
   function sync(s) {
     const t = READER_THEMES[s.readerTheme] || READER_THEMES.light;
     dialog.style.setProperty("--reader-background", t.bg);
@@ -166,6 +203,7 @@ export function createReaderView({ doc, mount, store, engine, S, stacks, onClose
       if (action === "close") dialog.close();
       if (action === "smaller" && s.readerSize > 0.875) store.set({ readerSize: Math.round((s.readerSize - 0.125) * 1000) / 1000 });
       if (action === "larger" && s.readerSize < 2) store.set({ readerSize: Math.round((s.readerSize + 0.125) * 1000) / 1000 });
+      if (action === "kindle") sendToKindle();
       if (action === "listen") reading ? engine.stopReading() : engine.reader?.readElement(article);
       return;
     }

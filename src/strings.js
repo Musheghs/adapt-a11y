@@ -360,6 +360,8 @@ export const STRINGS = {
     fonts: { system: "System", serif: "Serif", legible: "Legible", dyslexia: "Dyslexia" },
     listen: "Listen",
     stop: "Stop",
+    kindle: "Kindle",
+    kindleLabel: "Send to Kindle: saves this article as an e-book and opens Amazon's Send to Kindle page",
     minutes: "{n} min read",
     empty: "There's no article text on this page to show.",
   },

@@ -3970,6 +3970,15 @@ li[data-level="1"]:not(:first-child) > .outline-item {
   height: var(--icon-size-14);
   fill: currentColor;
 }
+.reader-listen.reader-kindle {
+  --state-base: color-mix(in srgb, var(--reader-text) 8%, transparent);
+  --color-state-ink: var(--reader-text);
+  color: var(--reader-text);
+  font-weight: var(--font-weight-medium);
+}
+.reader-kindle .icon {
+  fill: none;
+}
 .reader :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
