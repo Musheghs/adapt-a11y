@@ -88,7 +88,7 @@ export const SETTINGS = [
 
   { key: "appearance", type: "choice", default: "auto", options: ["auto", "light", "dark"], countsAsActive: false },
   { key: "buttonSide", type: "choice", default: "auto", options: ["auto", "start", "end"], countsAsActive: false },
-  { key: "panelMatches", type: "switch", default: true, countsAsActive: false },
+  { key: "panelMatches", type: "switch", default: false, countsAsActive: false },
   { key: "paused", type: "switch", default: false, countsAsActive: false },
 ];
 

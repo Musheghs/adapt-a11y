@@ -838,7 +838,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     const none = fill(S.search.empty, { q: searchInput.value.trim() });
     $(".results-count").textContent = !words.length ? "" : n === 0 ? none : n === 1 ? S.search.one : fill(S.search.results, { n });
     if (!n) {
-      results.innerHTML = trusted(`<div class="search-empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
+      results.innerHTML = trusted(`<div class="empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title" aria-hidden="true">${esc(none)}</p><p>${esc(S.search.emptyHint)}</p><button type="button" class="button" data-search-clear>${esc(S.search.clear)}</button></div>`);
       return;
     }
     results.innerHTML = trusted(hits
@@ -868,6 +868,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   }
 
   const nothing = (name, text) => `<div class="empty"><span class="empty-icon" aria-hidden="true">${icon(name, { size: 20 })}</span><p class="empty-title">${esc(text)}</p></div>`;
+  const noMatch = () => `<div class="empty"><span class="empty-icon" aria-hidden="true">${icon("search", { size: 20 })}</span><p class="empty-title">${esc(fill(S.search.empty, { q: ($(".navigate-filter")?.value || "").trim() }))}</p><p>${esc(S.navigator.empty.filterHint)}</p><button type="button" class="button" data-nav-clear>${esc(S.search.clear)}</button></div>`;
   let navKind = "headings";
   let navItems = [];
   let mediaList = [];
@@ -899,7 +900,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       .map((t, mi) => ({ t, mi, cues: t.cues.map((c, ci) => ({ ...c, ci })).filter((c) => !q || c.text.toLowerCase().includes(q)) }))
       .filter((x) => !q || x.cues.length);
     if (!shown.length) {
-      box.innerHTML = trusted(nothing("film", fill(S.navigator.empty.filter, { q })));
+      box.innerHTML = trusted(noMatch());
       return;
     }
     box.innerHTML = trusted(shown
@@ -963,7 +964,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     syncSegs();
     $("[data-nav-count]").hidden = true;
     if (!items.length) {
-      box.innerHTML = trusted(nothing(navKind === "links" ? "link" : navKind === "landmarks" ? "landmark" : "heading", q ? fill(S.navigator.empty.filter, { q }) : S.navigator.empty[navKind]));
+      box.innerHTML = trusted(q ? noMatch() : nothing(navKind === "links" ? "link" : navKind === "landmarks" ? "landmark" : "heading", S.navigator.empty[navKind]));
       return;
     }
     box.innerHTML = trusted(`<ul class="outline outline--${navKind}" aria-label="${esc(S.navigator[navKind])}">${items
@@ -1676,6 +1677,13 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
       searchInput.value = "";
       search();
       return searchInput.focus();
+    }
+
+    if (t.closest("[data-nav-clear]")) {
+      const f = $(".navigate-filter");
+      f.value = "";
+      renderOutline();
+      return f.focus();
     }
 
     const profile = t.closest("[data-profile]");

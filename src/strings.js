@@ -334,7 +334,6 @@ export const STRINGS = {
       headings: "This page has no headings.",
       landmarks: "This page has no landmarks.",
       links: "No links match.",
-      filter: "Nothing matches “{q}”.",
       filterHint: "Try a shorter word, or another tab above.",
       hint: "Nothing to jump to here. The other tabs above may have more.",
     },
