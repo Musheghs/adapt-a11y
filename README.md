@@ -112,7 +112,7 @@ Put the script in `<head>` without `defer` if you want a returning visitor's con
 | `translate` | `true` | `false` removes Translate |
 | `translateService` | `null` | For browsers without on-device translation: `{ url, apiKey }` of a LibreTranslate server, or `{ name, translate(texts, from, to) }` for DeepL, Google Cloud or your own backend. Visitors are told which service it is before they choose a language |
 | `translateFallback` | `true` | Google Translate for languages and browsers the device can't do |
-
+| `autofix` | `false` | Repair common gaps in the page for every visitor, panel open or not (see Auto-fix) |
 | `statementUrl` | `""` | Link to your accessibility statement |
 | `storageKey` | `"adapt"` | `localStorage` key |
 | `fonts` | `{}` | `{ legible, dyslexia }` font-family stacks, for example to use a self-hosted OpenDyslexic |
@@ -135,6 +135,20 @@ Adapt runs under a strict CSP with no `'unsafe-inline'`: its styles are construc
 
 Put `data-adapt-ignore` on anything Adapt should leave alone: brand marks, charts, a map, a code editor. Contrast themes, fonts, spacing, text size, Translate, Dictionary and Read aloud skip it. The extra selector costs style work on every element, so it's only compiled in once the page has a `data-adapt-ignore` somewhere.
 
+### Auto-fix
+
+`data-autofix` on the script tag (or `autofix: true`) repairs what it safely can, for every visitor, before anyone opens the panel. It only fills gaps, never overwrites what the site already says, and it only uses the page's own words, so it works the same in any language and never puts English on a French page:
+
+- Icon-only buttons and links get the name from their own tooltip attribute (`data-tooltip`, `data-bs-original-title` and similar) or `aria-describedby`
+- Fields whose only label is a placeholder get it as `aria-label`
+- Images without `alt`: a `title` becomes the `alt`; tracking pixels and pictures beside a link's own text are marked decorative (`alt=""`)
+- Frames without a title are named after their site (`youtube.com`)
+- Links and buttons inside `aria-hidden="true"` leave the Tab order
+- Video and audio that autoplay with sound are muted
+- A page with no `lang` gets one from the browser's on-device language detection (Chrome), when it's sure
+
+Nothing is invented: a picture with no description anywhere, or an icon with no words anywhere, is left for you, and Page Check still lists it. Every element it touched carries `data-adapt-fixed="name"` (or `label`, `alt`, `decorative`, `title`, `unfocusable`, `muted`, `lang`), and `adapt.fixes()` lists them, so the real fix can go into your source. Content added later is fixed too, and `adapt.destroy()` puts every attribute back.
+
 ### API
 
 ```js
@@ -144,6 +158,7 @@ adapt.toggle();
 adapt.get(); // current settings
 adapt.set({ textScale: 1.25, contrast: "dark" });
 adapt.reset();
+adapt.fixes(); // [{ el, fixes: ["name"] }] what Auto-fix repaired
 const off = adapt.on((state, changedKeys, extra) => {}); // extra.translation: Translate's progress
 adapt.destroy(); // removes everything Adapt added to the page
 ```

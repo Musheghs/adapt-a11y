@@ -2,6 +2,7 @@ import { createStore } from "./store.js";
 import { createEngine, FONT_STACKS } from "./engine/index.js";
 import { HOST_TAG } from "./engine/pageStyles.js";
 import { createPanel } from "./ui/panel.js";
+import { createAutofix } from "./engine/autofix.js";
 import { icon } from "./ui/icons.js";
 import { STRINGS, mergeStrings } from "./strings.js";
 import { SETTINGS, PROFILES, DEFAULTS } from "./settings.js";
@@ -18,6 +19,7 @@ const OPTIONS = {
   shortcut: "alt+shift+a",
   quietShortcut: "alt+shift+q",
   check: false,
+  autofix: false,
   dictionary: true,
   translate: true,
   translateService: null,
@@ -46,6 +48,7 @@ export function createAdapt(options = {}) {
   let panel = null;
   let host = null;
   let keeper = null;
+  const fixer = config.autofix ? createAutofix(doc) : null;
 
   const engine = createEngine(doc, {
     fonts: config.fonts,
@@ -113,6 +116,11 @@ export function createAdapt(options = {}) {
 
   const start = () => {
     try {
+      fixer?.start();
+    } catch (err) {
+      console.warn("Adapt could not fix this page.", err);
+    }
+    try {
       mount();
     } catch (err) {
       console.warn("Adapt could not start on this page.", err);
@@ -127,6 +135,7 @@ export function createAdapt(options = {}) {
     close: () => panel?.close(),
     toggle: () => panel?.toggle(),
     get: () => ({ ...store.get() }),
+    fixes: () => fixer?.list() || [],
     set: (patch) => store.set(patch),
     reset: () => store.reset(),
     on(fn) {
@@ -135,6 +144,7 @@ export function createAdapt(options = {}) {
     },
     destroy() {
       keeper?.disconnect();
+      fixer?.destroy();
       panel?.destroy();
       engine.destroy();
       unsubscribe();
@@ -159,6 +169,7 @@ function fromDataset(ds) {
   if (ds.shortcut !== undefined) out.shortcut = bool(ds.shortcut) ? ds.shortcut : false;
   if (ds.quietShortcut !== undefined) out.quietShortcut = bool(ds.quietShortcut) ? ds.quietShortcut : false;
   if (ds.check !== undefined) out.check = bool(ds.check);
+  if (ds.autofix !== undefined) out.autofix = bool(ds.autofix);
   if (ds.dictionary !== undefined) out.dictionary = bool(ds.dictionary);
   if (ds.translate !== undefined) out.translate = bool(ds.translate);
   if (ds.translateFallback !== undefined) out.translateFallback = bool(ds.translateFallback);
