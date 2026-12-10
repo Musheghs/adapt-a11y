@@ -67,9 +67,9 @@ const LEGACY = {
   dictionary: "reading",
 };
 
-export function createPanel({ doc, host, store, engine, strings: S, config }) {
+export function createPanel({ doc, host, store, engine, strings: S, config, aids }) {
   const shadow = host.attachShadow({ mode: "open" });
-  const dir = getComputedStyle(doc.documentElement).direction === "rtl" ? "rtl" : "ltr";
+  const dir = config.dir || (getComputedStyle(doc.documentElement).direction === "rtl" ? "rtl" : "ltr");
   const shortcut = parseShortcut(config.shortcut);
   const shortcutLabel = shortcut ? shortcutText(shortcut) : "";
   const quiet = parseShortcut(config.quietShortcut);
@@ -98,7 +98,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   new MutationObserver((records) => {
     for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) hydrate(n);
   }).observe(shadow, { childList: true, subtree: true });
-  shadow.innerHTML = trusted(`<div class="root" dir="${dir}" data-side="${configSide}" data-theme="light" data-launcher="${launcherKind}">
+  shadow.innerHTML = trusted(`<div class="root" lang="${S.locale || "en"}" dir="${dir}" data-side="${configSide}" data-theme="light" data-launcher="${launcherKind}">
     <div class="aids"></div>
     <div class="dock">
       <div class="player" role="region" aria-label="${esc(S.player.region)}" hidden>
@@ -222,6 +222,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0"><filter id="adapt-pv-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
   </div>`);
 
+  if (aids) shadow.querySelector(".aids")?.replaceWith(aids);
   const $ = (sel) => shadow.querySelector(sel);
   const $$ = (sel) => [...shadow.querySelectorAll(sel)];
   const root = $(".root");
@@ -2099,15 +2100,13 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
   let pressSeq = 0;
   let dismissSeq = -1;
   let sameGesture = false;
-  doc.addEventListener("pointerdown", () => pressSeq++, true);
-  doc.addEventListener(
-    "click",
-    () => {
-      sameGesture = dismissSeq === pressSeq;
-      setTimeout(() => (sameGesture = false));
-    },
-    true,
-  );
+  const onPress = () => pressSeq++;
+  const onClick = () => {
+    sameGesture = dismissSeq === pressSeq;
+    setTimeout(() => (sameGesture = false));
+  };
+  doc.addEventListener("pointerdown", onPress, true);
+  doc.addEventListener("click", onClick, true);
   function open(target) {
     build();
     if (closing && sameGesture) return;
@@ -2295,6 +2294,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config }) {
     destroy() {
       offVoices?.();
       doc.removeEventListener("keydown", onKey, true);
+      doc.removeEventListener("pointerdown", onPress, true);
+      doc.removeEventListener("click", onClick, true);
       doc.removeEventListener("focusin", dodge);
       window.removeEventListener("scroll", onScroll);
       darkQuery.removeEventListener?.("change", applyTheme);

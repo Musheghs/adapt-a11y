@@ -86,6 +86,7 @@ export const SETTINGS = [
   { key: "translateTo", type: "text", default: "" },
   { key: "dictionary", type: "switch", default: false },
 
+  { key: "language", type: "text", default: "", countsAsActive: false },
   { key: "appearance", type: "choice", default: "auto", options: ["auto", "light", "dark"], countsAsActive: false },
   { key: "buttonSide", type: "choice", default: "auto", options: ["auto", "start", "end"], countsAsActive: false },
   { key: "panelMatches", type: "switch", default: false, countsAsActive: false },

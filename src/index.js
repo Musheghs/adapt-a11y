@@ -5,6 +5,7 @@ import { createPanel } from "./ui/panel.js";
 import { createAutofix } from "./engine/autofix.js";
 import { icon } from "./ui/icons.js";
 import { STRINGS, mergeStrings } from "./strings.js";
+import { normalize, canShow, loadPack, replaceDeep, withEnglishKeywords, dirOf } from "./locales.js";
 import { SETTINGS, PROFILES, DEFAULTS } from "./settings.js";
 
 export const version = "0.1.0";
@@ -29,6 +30,9 @@ const OPTIONS = {
   storageKey: "adapt",
   fonts: {},
   strings: null,
+  language: "",
+  localesUrl: "",
+  locales: null,
   storage: null,
 };
 
@@ -40,8 +44,14 @@ export function createAdapt(options = {}) {
   if (globalThis[SHARED]) return globalThis[SHARED];
   const config = { ...OPTIONS, ...options };
   config.fontStacks = { ...FONT_STACKS, ...config.fonts };
-  const strings = mergeStrings(STRINGS, config.strings);
   const doc = document;
+  const english = structuredClone(STRINGS);
+  const strings = mergeStrings(structuredClone(STRINGS), config.strings);
+  const localesUrl = config.localesUrl || (script?.src ? new URL("locales/", script.src).href : "");
+  const pageDir = () => (getComputedStyle(doc.documentElement).direction === "rtl" ? "rtl" : "ltr");
+  let uiLang = "en";
+  let langTurn = 0;
+  config.dir = config.strings ? "" : "ltr";
 
   const store = config.storage ? createStore(config.storageKey, config.storage) : createStore(config.storageKey);
   const listeners = new Set();
@@ -66,11 +76,12 @@ export function createAdapt(options = {}) {
       for (const fn of listeners) fn({ ...store.get() }, [], { translation: state });
     },
   });
-  const KEEP = ["appearance", "buttonSide", "panelMatches", "paused"];
+  const KEEP = ["appearance", "buttonSide", "panelMatches", "paused", "language"];
   const live = (s) => (s.paused ? { ...DEFAULTS, ...Object.fromEntries(KEEP.map((k) => [k, s[k]])) } : s);
   engine.apply(live(store.get()));
 
   const unsubscribe = store.subscribe((state, changed) => {
+    if (!changed || changed.includes("language")) useLanguage();
     engine.apply(live(state), changed);
     panel?.sync(state);
     for (const fn of listeners) fn({ ...state }, changed);
@@ -86,14 +97,14 @@ export function createAdapt(options = {}) {
     }
   }
 
-  function mount() {
+  function mount(aids) {
     host = doc.createElement(HOST_TAG);
     host.className = "notranslate";
     host.setAttribute("translate", "no");
     doc.body.append(host);
     raise();
-    panel = createPanel({ doc, host, store, engine, strings, config });
-    engine.attach(panel.aidLayer);
+    panel = createPanel({ doc, host, store, engine, strings, config, aids });
+    if (!aids) engine.attach(panel.aidLayer);
     panel.sync(store.get());
     let watched = doc.body;
     keeper = new MutationObserver(() => {
@@ -114,6 +125,40 @@ export function createAdapt(options = {}) {
     keeper.observe(doc.body, { childList: true });
   }
 
+  function autoLanguage() {
+    const page = normalize(config.language) || normalize(doc.documentElement.getAttribute("lang")) || "en";
+    return canShow(page) ? page : "en";
+  }
+
+  async function useLanguage() {
+    const turn = ++langTurn;
+    const auto = autoLanguage();
+    const chosen = normalize(store.get().language);
+    const code = chosen && canShow(chosen) ? chosen : auto;
+    config.autoLanguage = auto;
+    if (code === uiLang) return;
+    const pack = await loadPack(code, { english, inline: config.locales, url: localesUrl, version }).catch(() => null);
+    if (turn !== langTurn || !pack) return;
+    uiLang = code;
+    replaceDeep(strings, mergeStrings(mergeStrings(structuredClone(STRINGS), withEnglishKeywords(pack, english)), config.strings));
+    strings.locale = code;
+    config.dir = code === "en" && config.strings ? "" : dirOf(code);
+    relabel();
+  }
+
+  function relabel() {
+    if (!panel) return;
+    const wasOpen = panel.isOpen;
+    const aids = panel.aidLayer;
+    keeper?.disconnect();
+    panel.destroy();
+    host.remove();
+    mount(aids);
+    if (!wasOpen) return;
+    panel.open("button");
+    requestAnimationFrame(() => host.shadowRoot?.querySelector('select[data-key="language"]')?.focus({ preventScroll: true }));
+  }
+
   const start = () => {
     try {
       fixer?.start();
@@ -121,10 +166,12 @@ export function createAdapt(options = {}) {
       console.warn("Adapt could not fix this page.", err);
     }
     try {
+      config.autoLanguage = autoLanguage();
       mount();
     } catch (err) {
       console.warn("Adapt could not start on this page.", err);
     }
+    useLanguage();
   };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
@@ -177,6 +224,8 @@ function fromDataset(ds) {
   if (ds.buttonSize) out.buttonSize = ds.buttonSize;
   if (ds.statementUrl) out.statementUrl = ds.statementUrl;
   if (ds.storageKey) out.storageKey = ds.storageKey;
+  if (ds.language) out.language = ds.language;
+  if (ds.localesUrl) out.localesUrl = ds.localesUrl;
   return out;
 }
 

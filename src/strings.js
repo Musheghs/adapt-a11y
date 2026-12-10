@@ -174,6 +174,7 @@ export const STRINGS = {
     speakSelection: { title: "Read Selection", desc: "Select text and it's read out.", keywords: "text to speech select speak" },
     speakFocus: { title: "Read Focus", desc: "Hear the name of each control as you Tab to it.", keywords: "tab keyboard announce speak focus" },
     highlight: { title: "Follow Along", desc: "While Adapt reads aloud, the word being spoken lights up, so your eyes can keep pace with the voice. Works with Listen, Read on Click and Read Selection.", keywords: "karaoke follow words sentences highlight" },
+    language: { title: "Language", keywords: "language panel interface locale english spanish french german arabic chinese" },
     appearance: { title: "Appearance", keywords: "panel dark mode light mode theme night" },
     buttonSide: { title: "Side", keywords: "button move position left right widget" },
     panelMatches: { title: "Apply to This Panel", desc: "Text size, bold text, font and large cursor also change this panel. Turn it off to keep the panel as it is.", keywords: "widget panel menu size bigger match follow include own" },
@@ -294,6 +295,8 @@ export const STRINGS = {
   },
 
   appearance: { title: "Appearance", auto: "Auto", light: "Light", dark: "Dark" },
+
+  language: { title: "Language", auto: "Automatic · {lang}", more: "Translated on this device" },
 
   button: {
     shortcut: "Open anytime with {shortcut}",

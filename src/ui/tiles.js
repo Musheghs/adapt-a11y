@@ -2,6 +2,7 @@ import { icon } from "./icons.js";
 import { esc, uid, segmented, chips, pictures, slider, swatches, select, pill } from "./controls.js";
 import { PROFILES, BY_KEY, profileIsOn } from "../settings.js";
 import { fill } from "../strings.js";
+import { PACK_LANGS, DEVICE_ONLY, nativeName, deviceTranslates } from "../locales.js";
 import { CONTRAST_THEMES, FOCUS_COLORS, HIGHLIGHT_COLORS, CURSOR_COLORS, CAPTION_STYLES } from "../engine/pageStyles.js";
 import { HOVER_THEMES } from "../engine/hoverText.js";
 
@@ -208,9 +209,22 @@ export function createTiles(ctx) {
     </div>`;
 
   const side = (v) => (dir === "rtl" ? (v === "start" ? "right" : "left") : v === "start" ? "left" : "right");
+  const langOption = (code) => `<option value="${code}" lang="${code}">${esc(nativeName(code))}</option>`;
+  const byName = (list) => [...list].sort((a, b) => nativeName(a).localeCompare(nativeName(b)));
+  const languageSelect = `<span class="select-wrap">
+      <select class="select" data-key="language" aria-labelledby="pl-lang">
+        <option value="">${esc(fill(S.language.auto, { lang: nativeName(config.autoLanguage || "en") }))}</option>
+        ${byName(["en", ...PACK_LANGS]).map(langOption).join("")}
+        ${deviceTranslates() ? `<optgroup label="${esc(S.language.more)}">${byName(DEVICE_ONLY).map(langOption).join("")}</optgroup>` : ""}
+      </select>${icon("chevron-down", { size: 16, cls: "icon select-chevron" })}
+    </span>`;
   const buttonGroup = fold(
     "button",
     `<div class="settings-card">
+        <div class="settings-row" data-search="${esc(search("language"))}">
+          <span class="settings-label" id="pl-lang">${esc(S.language.title)}</span>
+          ${languageSelect}
+        </div>
         <div class="settings-row" data-search="${esc(search("appearance"))}">
           <span class="settings-label" id="pl-look">${esc(S.appearance.title)}</span>
           ${segmented({ key: "appearance", labelledBy: "pl-look", options: ["auto", "light", "dark"].map((o) => ({ value: o, label: S.appearance[o] })) })}
