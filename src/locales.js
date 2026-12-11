@@ -1,5 +1,5 @@
-export const PACK_LANGS = ["ar", "bg", "cs", "da", "de", "el", "es", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id", "it", "ja", "ko", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sv", "th", "tr", "uk", "vi", "zh", "zh-Hant"];
-export const DEVICE_ONLY = ["bn", "kn", "lt", "mr", "sl", "ta", "te"];
+export const PACK_LANGS = ["ar", "bg", "bn", "cs", "da", "de", "el", "es", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id", "it", "ja", "ko", "lt", "mr", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "th", "tr", "uk", "vi", "zh", "zh-Hant"];
+export const DEVICE_ONLY = ["kn", "ta", "te"];
 const RTL = new Set(["ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "dv", "ckb"]);
 const UNTRANSLATED = ["check", "voice.commands", "voice.numbers"];
 
@@ -13,7 +13,7 @@ export function normalize(code) {
   return c.split(/[-_]/)[0].toLowerCase();
 }
 
-const NATIVE = { en: "English", ar: "العربية", de: "Deutsch", es: "Español", fr: "Français", he: "עברית", hi: "हिन्दी", hy: "Հայերեն", it: "Italiano", ja: "日本語", ko: "한국어", nl: "Nederlands", pt: "Português", ru: "Русский", tr: "Türkçe", zh: "中文", fa: "فارسی", th: "ไทย", uk: "Українська", pl: "Polski", cs: "Čeština", sv: "Svenska", da: "Dansk", no: "Norsk", fi: "Suomi", ro: "Română", hu: "Magyar", el: "Ελληνικά", bg: "Български", vi: "Tiếng Việt", id: "Bahasa Indonesia", "zh-Hant": "中文（繁體）", hr: "Hrvatski", sk: "Slovenčina" };
+const NATIVE = { en: "English", ar: "العربية", de: "Deutsch", es: "Español", fr: "Français", he: "עברית", hi: "हिन्दी", hy: "Հայերեն", it: "Italiano", ja: "日本語", ko: "한국어", nl: "Nederlands", pt: "Português", ru: "Русский", tr: "Türkçe", zh: "中文", fa: "فارسی", th: "ไทย", uk: "Українська", pl: "Polski", cs: "Čeština", sv: "Svenska", da: "Dansk", no: "Norsk", fi: "Suomi", ro: "Română", hu: "Magyar", el: "Ελληνικά", bg: "Български", vi: "Tiếng Việt", id: "Bahasa Indonesia", "zh-Hant": "中文（繁體）", hr: "Hrvatski", sk: "Slovenčina", sl: "Slovenščina", lt: "Lietuvių", bn: "বাংলা", mr: "मराठी" };
 
 export function nativeName(code) {
   if (NATIVE[code]) return NATIVE[code];
