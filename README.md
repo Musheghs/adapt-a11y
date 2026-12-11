@@ -6,7 +6,7 @@ A free, open-source accessibility preferences panel for any website. Add one scr
 <script src="/adapt.js" data-statement-url="/accessibility" defer></script>
 ```
 
-About 120 KB gzipped, no dependencies. The panel speaks 19 languages and follows the page's language. No network requests of its own beyond its language file: Dictionary sends only a looked-up word, and only if the visitor turns it on; translation runs on the device where the browser can, and otherwise through Google Translate (or your service) only after the visitor picks a language.
+About 120 KB gzipped, no dependencies. The panel speaks 41 languages and follows the page's language. No network requests of its own beyond its language file: Dictionary sends only a looked-up word, and only if the visitor turns it on; translation runs on the device where the browser can, and otherwise through Google Translate (or your service) only after the visitor picks a language.
 
 Documentation: run the demo and open [`/docs/`](demo/docs/) (installation, every feature, the API, translation, privacy, and honest answers about what Adapt can't do).
 
@@ -127,11 +127,9 @@ For every browser to translate, run a LibreTranslate server and set `data-transl
 
 ### Languages
 
-The panel is written in English, Arabic, Armenian, Chinese, Dutch, French, German, Hebrew, Hindi, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish and Ukrainian. It opens in the page's `lang` (so `<html lang="es">` gets a Spanish panel, and Arabic, Hebrew and Persian turn it right to left), and a visitor can pick another under Language, in Panel and button, from a list they can search by name in any language. Their choice is saved with the rest of their settings; Reset goes back to the page's language.
+The panel is written in 41 languages: English, Arabic, Armenian, Bengali, Bulgarian, Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Korean, Lithuanian, Marathi, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian and Vietnamese. It opens in the page's `lang` (so `<html lang="es">` gets a Spanish panel, and Arabic, Hebrew and Persian turn it right to left), and a visitor can pick another under Language, in Panel and button, from a list they can search by name in any language. Their choice is saved with the rest of their settings; Reset goes back to the page's language.
 
 Each language is one JSON file in `dist/locales/`, fetched only when it's needed and then kept in `localStorage`, so English pages fetch nothing. If the files aren't hosted, the panel stays in English.
-
-In Chrome with on-device translation, the Language list also offers about 20 more languages, translated on the visitor's device the first time and cached. Nothing is sent anywhere.
 
 Voice Control commands stay in English in every language, because speech recognition listens for the English words; the help list says so.
 
