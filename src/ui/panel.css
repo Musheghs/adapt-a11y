@@ -2821,6 +2821,7 @@ kbd {
 }
 .settings-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-16);
@@ -2834,7 +2835,8 @@ kbd {
   font-weight: var(--font-weight-medium);
 }
 .settings-row .segmented {
-  width: calc(var(--unit) * 11.5);
+  min-width: calc(var(--unit) * 11.5);
+  margin-inline-start: auto;
 }
 .settings-note {
   display: inline-flex;
