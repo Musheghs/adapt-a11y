@@ -12,6 +12,7 @@ export default defineConfig({
     strictPort: true,
     fs: { allow: [here(".")] },
   },
+  esbuild: { charset: "ascii" },
   build: {
     outDir: here("./dist"),
     emptyOutDir: true,

@@ -33,7 +33,7 @@ function pageText(doc) {
 export function points(text) {
   return text
     .split(/\n+/)
-    .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/\*\*/g, "").trim())
+    .map((l) => l.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/, "").replace(/\*\*/g, "").trim())
     .filter(Boolean);
 }
 
