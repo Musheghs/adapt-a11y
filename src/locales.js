@@ -1,5 +1,5 @@
-export const PACK_LANGS = ["ar", "de", "es", "fa", "fr", "he", "hi", "hy", "it", "ja", "ko", "nl", "pt", "ru", "th", "tr", "uk", "zh"];
-export const DEVICE_ONLY = ["bg", "bn", "cs", "da", "el", "fi", "hr", "hu", "id", "kn", "lt", "mr", "no", "pl", "ro", "sk", "sl", "sv", "ta", "te", "vi", "zh-Hant"];
+export const PACK_LANGS = ["ar", "cs", "da", "de", "es", "fa", "fr", "he", "hi", "hy", "it", "ja", "ko", "nl", "no", "pl", "pt", "ru", "sv", "th", "tr", "uk", "zh"];
+export const DEVICE_ONLY = ["bg", "bn", "el", "fi", "hr", "hu", "id", "kn", "lt", "mr", "ro", "sk", "sl", "ta", "te", "vi", "zh-Hant"];
 const RTL = new Set(["ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "dv", "ckb"]);
 const UNTRANSLATED = ["check", "voice.commands", "voice.numbers"];
 
@@ -9,10 +9,11 @@ export function normalize(code) {
   const c = String(code || "").trim();
   if (!c) return "";
   if (/^zh[-_](hant|tw|hk|mo)/i.test(c)) return "zh-Hant";
+  if (/^n[bn]([-_]|$)/i.test(c)) return "no";
   return c.split(/[-_]/)[0].toLowerCase();
 }
 
-const NATIVE = { en: "English", ar: "العربية", de: "Deutsch", es: "Español", fr: "Français", he: "עברית", hi: "हिन्दी", hy: "Հայերեն", it: "Italiano", ja: "日本語", ko: "한국어", nl: "Nederlands", pt: "Português", ru: "Русский", tr: "Türkçe", zh: "中文", fa: "فارسی", th: "ไทย", uk: "Українська" };
+const NATIVE = { en: "English", ar: "العربية", de: "Deutsch", es: "Español", fr: "Français", he: "עברית", hi: "हिन्दी", hy: "Հայերեն", it: "Italiano", ja: "日本語", ko: "한국어", nl: "Nederlands", pt: "Português", ru: "Русский", tr: "Türkçe", zh: "中文", fa: "فارسی", th: "ไทย", uk: "Українська", pl: "Polski", cs: "Čeština", sv: "Svenska", da: "Dansk", no: "Norsk" };
 
 export function nativeName(code) {
   if (NATIVE[code]) return NATIVE[code];
