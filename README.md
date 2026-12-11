@@ -6,7 +6,7 @@ A free, open-source accessibility preferences panel for any website. Add one scr
 <script src="/adapt.js" data-statement-url="/accessibility" defer></script>
 ```
 
-About 120 KB gzipped, no dependencies. The panel speaks 41 languages and follows the page's language. No network requests of its own beyond its language file: Dictionary sends only a looked-up word, and only if the visitor turns it on; translation runs on the device where the browser can, and otherwise through Google Translate (or your service) only after the visitor picks a language.
+About 120 KB gzipped, no dependencies. The panel is in English. No network requests of its own: Dictionary sends only a looked-up word, and only if the visitor turns it on; translation runs on the device where the browser can, and otherwise through Google Translate (or your service) only after the visitor picks a language.
 
 Documentation: run the demo and open [`/docs/`](demo/docs/) (installation, every feature, the API, translation, privacy, and honest answers about what Adapt can't do).
 
@@ -73,7 +73,7 @@ Color filters *correct* colors rather than simulate them, the way iOS does. Deta
 
 ## Install
 
-Build it once, then host `dist/adapt.js` and the `dist/locales/` folder next to it with your other assets:
+Build it once, then host `dist/adapt.js` with your other assets:
 
 ```bash
 npm run build
@@ -116,22 +116,11 @@ Put the script in `<head>` without `defer` if you want a returning visitor's con
 | `statementUrl` | `""` | Link to your accessibility statement |
 | `storageKey` | `"adapt"` | `localStorage` key |
 | `fonts` | `{}` | `{ legible, dyslexia }` font-family stacks, for example to use a self-hosted OpenDyslexic |
-| `language` | `""` | Panel language, for example `"fr"`. Empty follows the page's `lang`; visitors can still pick another under Panel and button |
-| `localesUrl` | `""` | Where the language files live. Empty means the `locales/` folder next to `adapt.js` |
-| `locales` | `null` | Language packs passed in directly, `{ fr: {…} }`, so none is fetched |
-| `strings` | `null` | Partial overrides of `STRINGS`, for translation or rewording. Always win over a language pack |
+| `strings` | `null` | Partial overrides of `STRINGS`, to reword the panel or write it in your site's language |
 
 Every option also works as a data attribute (`data-offset-x`, `data-statement-url` and so on). `data-auto="false"` stops the script tag from mounting itself.
 
 For every browser to translate, run a LibreTranslate server and set `data-translate-url` on the script tag. `translate-server/` has a ready Docker Compose setup and step-by-step instructions; the demo is already wired to it on `http://localhost:5055` (5055 because macOS's AirPlay Receiver holds port 5000). Add `?translate=service` to the demo's address to use the server even in Chrome.
-
-### Languages
-
-The panel is written in 41 languages: English, Arabic, Armenian, Bengali, Bulgarian, Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Korean, Lithuanian, Marathi, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian and Vietnamese. It opens in the page's `lang` (so `<html lang="es">` gets a Spanish panel, and Arabic, Hebrew and Persian turn it right to left), and a visitor can pick another under Language, in Panel and button, from a list they can search by name in any language. Their choice is saved with the rest of their settings; Reset goes back to the page's language.
-
-Each language is one JSON file in `dist/locales/`, fetched only when it's needed and then kept in `localStorage`, so English pages fetch nothing. If the files aren't hosted, the panel stays in English.
-
-Voice Control commands stay in English in every language, because speech recognition listens for the English words; the help list says so.
 
 ### Content Security Policy
 
@@ -139,7 +128,6 @@ Adapt runs under a strict CSP with no `'unsafe-inline'`: its styles are construc
 
 - **Trusted Types.** Adapt makes one policy, named `adapt`, for its own markup. If your `trusted-types` directive lists names, add `adapt`.
 - **Cascade layers.** On a site that uses `@layer`, the one-line `<style>@layer adapt;</style>` takes the nonce of the page's other styles or scripts. With hashes instead, add `'sha256-db7tF2OkSimuUZURSnoO3KRLDsXyOOnF16dgxaYMEqU='` to `style-src`. If it's blocked, everything still works, except that a layered `!important` (Tailwind's `!` utilities) can outrank a contrast theme.
-- **Languages** are fetched from `localesUrl` (`connect-src`; usually your own origin, already allowed by `'self'`).
 - **Dictionary** fetches from `https://en.wiktionary.org` (`connect-src`), and the Google Translate fallback needs Google's translate domains in `script-src`, `style-src` and `img-src`. Set `dictionary: false` or `translateFallback: false` instead if you'd rather not allow them.
 - Browsers without constructable stylesheets (Safari before 16.4) get `<style>` elements, which also take the page's nonce.
 
@@ -190,7 +178,7 @@ adapt.destroy(); // removes everything Adapt added to the page
 - Reader View works best on pages with an `<article>` or `<main>`; on others it falls back to the whole body.
 - On-device translation needs Chrome or Edge on a computer. Other browsers need a `translateService`; without one they get instructions for their own Translate. Text is translated node by node, so a sentence split across links can read less naturally than a whole-page service.
 - Dictionary definitions are Wiktionary's, in English, and Dictionary doesn't work inside Reader View.
-- Voice Control's commands are English in every panel language.
+- Voice Control understands English commands only.
 
 ## Develop
 
@@ -205,8 +193,6 @@ src/
   index.js          createAdapt(), script-tag auto-init, public API
   settings.js       every setting + profile; the UI is generated from this
   strings.js        all visible text, in English
-  locales.js        picking, loading and caching the panel's language
-  locales/          one JSON file per language
   store.js          localStorage, cross-tab sync
   engine/           everything that touches the host page
     pageStyles.js     the one attribute-gated stylesheet

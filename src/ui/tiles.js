@@ -208,16 +208,9 @@ export function createTiles(ctx) {
     </div>`;
 
   const side = (v) => (dir === "rtl" ? (v === "start" ? "right" : "left") : v === "start" ? "left" : "right");
-  const languageSelect = `<span class="select-wrap">
-      <button type="button" class="select select-button" data-action="language-open" aria-haspopup="dialog" aria-labelledby="pl-lang pl-lang-value"><span class="select-value" id="pl-lang-value" data-language-value></span></button>${icon("chevron-down", { size: 16, cls: "icon select-chevron" })}
-    </span>`;
   const buttonGroup = fold(
     "button",
     `<div class="settings-card">
-        <div class="settings-row" data-search="${esc(search("language"))}">
-          <span class="settings-label" id="pl-lang">${esc(S.language.title)}</span>
-          ${languageSelect}
-        </div>
         <div class="settings-row" data-search="${esc(search("appearance"))}">
           <span class="settings-label" id="pl-look">${esc(S.appearance.title)}</span>
           ${segmented({ key: "appearance", labelledBy: "pl-look", options: ["auto", "light", "dark"].map((o) => ({ value: o, label: S.appearance[o] })) })}

@@ -95,7 +95,7 @@ export function createDictionary(doc, layer, { S, icon, reader }) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const langName = (code) => {
     try {
-      return new Intl.DisplayNames([S.locale || navigator.language || "en"], { type: "language" }).of(code) || code;
+      return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(code) || code;
     } catch {
       return code;
     }

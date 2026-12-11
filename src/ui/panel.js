@@ -8,7 +8,6 @@ import { EASE, EASE_OUT, EASE_IN, FADE_IN, FAST, BASE, SLOW, tween } from "./mot
 import { spring } from "../engine/spring.js";
 import { BY_KEY, PROFILES, DEFAULTS, activeCount, profileIsOn } from "../settings.js";
 import { fill } from "../strings.js";
-import { PACK_LANGS, DEVICE_ONLY, deviceTranslates, nativeName } from "../locales.js";
 import { cursors, CURSOR_COLORS, HIGHLIGHT_COLORS, CAPTION_STYLES } from "../engine/pageStyles.js";
 import { HOVER_THEMES } from "../engine/hoverText.js";
 import { headings, landmarks, links, goTo, describe } from "../engine/a11y.js";
@@ -99,7 +98,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
   new MutationObserver((records) => {
     for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) hydrate(n);
   }).observe(shadow, { childList: true, subtree: true });
-  shadow.innerHTML = trusted(`<div class="root" lang="${S.locale || "en"}" dir="${dir}" data-side="${configSide}" data-theme="light" data-launcher="${launcherKind}">
+  shadow.innerHTML = trusted(`<div class="root" lang="en" dir="${dir}" data-side="${configSide}" data-theme="light" data-launcher="${launcherKind}">
     <div class="aids"></div>
     <div class="dock">
       <div class="player" role="region" aria-label="${esc(S.player.region)}" hidden>
@@ -146,7 +145,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
             </div>
             <div class="panel-actions">
               <button type="button" class="button reset-button" data-action="reset" hidden>${esc(S.reset)}</button>
-              <button type="button" class="icon-button icon-button--ghost language-button" data-action="language-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="adapt-language-menu">${icon("languages", { size: 16 })}</button>
               <button type="button" class="icon-button icon-button--ghost" data-action="close" aria-label="${esc(S.close)}">${icon("x", { size: 16 })}</button>
             </div>
           </div>
@@ -1171,7 +1169,15 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
   }
 
   let lastTranslation = engine.translator?.state || null;
-  const uiLocale = () => S.locale || doc.documentElement.getAttribute("lang") || navigator.language || "en";
+  const uiLocale = () => doc.documentElement.getAttribute("lang") || navigator.language || "en";
+  function nativeName(code) {
+    try {
+      const n = new Intl.DisplayNames([code], { type: "language" }).of(code) || code;
+      return n.charAt(0).toLocaleUpperCase(code) + n.slice(1);
+    } catch {
+      return code;
+    }
+  }
   function langName(code, locale = uiLocale()) {
     try {
       const n = new Intl.DisplayNames([locale], { type: "language" }).of(code) || code;
@@ -1243,70 +1249,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
       <ul class="language-list" aria-label="${esc(T.languages)}">${[opt(""), ...preferred.map(opt), ...rest.map(opt)].join("")}</ul>`;
   }
 
-  const panelLanguages = () => ["en", ...PACK_LANGS, ...(deviceTranslates() ? DEVICE_ONLY : [])];
-  const languageValue = (code) => (code && panelLanguages().includes(code) ? nativeName(code) : fill(S.language.auto, { lang: nativeName(config.autoLanguage || "en") }));
 
-  let menu = null;
-  function openLanguageMenu(anchor) {
-    if (menu) return closeLanguageMenu();
-    hideTip();
-    menu = doc.createElement("div");
-    menu.className = "select-menu";
-    menu.id = "adapt-language-menu";
-    menu.setAttribute("role", "dialog");
-    menu.setAttribute("aria-label", S.language.title);
-    menu.innerHTML = trusted(languageTray());
-    dialog.append(menu);
-    const box = dialog.getBoundingClientRect();
-    const at = anchor.getBoundingClientRect();
-    const cs = getComputedStyle(menu);
-    const gap = parseFloat(cs.getPropertyValue("--menu-gap")) || 0;
-    const width = Math.min(Math.max(at.width, parseFloat(cs.minWidth) || 0), box.width - gap * 4);
-    const fromStart = dir === "rtl" ? box.right - at.right : at.left - box.left;
-    const fromEnd = dir === "rtl" ? at.left - box.left : box.right - at.right;
-    const start = fromStart + width <= box.width - gap * 2 ? fromStart : box.width - fromEnd - width;
-    const bar = $(".nav-bar")?.getBoundingClientRect();
-    const floor = bar && bar.top > at.bottom ? Math.min(bar.top, box.bottom) : box.bottom;
-    const below = floor - at.bottom - gap * 2;
-    const headRect = $(".panel-header")?.getBoundingClientRect();
-    const ceiling = headRect && headRect.bottom < at.top ? headRect.bottom : box.top;
-    const above = at.top - ceiling - gap * 2;
-    const up = below < menu.offsetHeight && above > below;
-    menu.style.insetInlineStart = `${Math.max(start, gap * 2)}px`;
-    menu.style.width = `${width}px`;
-    menu.style.maxHeight = `${Math.max(up ? above : below, 0)}px`;
-    if (up) menu.style.bottom = `${box.bottom - at.top + gap}px`;
-    else menu.style.top = `${at.bottom - box.top + gap}px`;
-    menu.dataset.side = up ? "top" : "bottom";
-    anchor.setAttribute("aria-expanded", "true");
-    menu.anchor = anchor;
-    menu.querySelector(".language-filter").focus({ preventScroll: true });
-    menu.querySelector(".language-option[aria-pressed='true']")?.scrollIntoView({ block: "nearest" });
-  }
-  function closeLanguageMenu({ restore = true } = {}) {
-    if (!menu) return;
-    const m = menu;
-    menu = null;
-    m.anchor.setAttribute("aria-expanded", "false");
-    if (restore) m.anchor.focus({ preventScroll: true });
-    m.classList.add("is-closing");
-    m.inert = true;
-    setTimeout(() => m.remove(), FAST);
-  }
-
-  function languageTray() {
-    const current = store.get().language || "";
-    const list = panelLanguages().sort((a, b) => nativeName(a).localeCompare(nativeName(b), uiLocale()));
-    const opt = (code) => {
-      const label = languageValue(code);
-      const sub = code ? langName(code) : "";
-      return `<li><button type="button" class="language-option" data-action="ui-language" data-lang="${code}" aria-pressed="${code === current}" data-search="${esc(`${label} ${sub} ${code}`.toLowerCase())}" lang="${code || uiLocale()}">
-        <span class="language-text"><span class="language-name">${esc(label)}</span>${sub && sub !== label ? `<span class="language-local-name" lang="${esc(uiLocale())}">${esc(sub)}</span>` : ""}</span>
-      </button></li>`;
-    };
-    return `<div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(S.translate.search)}" aria-label="${esc(S.translate.search)}" autocomplete="off" spellcheck="false"><button type="button" class="search-clear field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 12 })}</button></div>
-      <ul class="language-list" aria-label="${esc(S.translate.languages)}">${[opt(""), ...list.map(opt)].join("")}</ul>`;
-  }
 
   const test = (expr, s) =>
     expr.split("|").some((alt) =>
@@ -1405,14 +1348,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     if (more && more.getAttribute("aria-expanded") !== "true" && $(".profiles-more [data-profile][aria-pressed='true']")) disclose(more, true, { animate: false });
     for (const r of $$('input[type="radio"][data-key]')) r.checked = String(effective(r.dataset.key, state)) === r.value;
     syncSegs();
-    const langValue = $("[data-language-value]");
-    if (langValue) langValue.textContent = languageValue(state.language);
-    const langButton = $(".language-button");
-    if (langButton) {
-      const label = `${S.language.title} · ${languageValue(state.language)}`;
-      langButton.setAttribute("aria-label", label);
-      langButton.dataset.tip = label;
-    }
     for (const sel of $$("select[data-key]")) if (sel.value !== state[sel.dataset.key]) sel.value = state[sel.dataset.key];
     for (const sl of $$('input[type="range"][data-key]')) {
       const v = state[sl.dataset.key];
@@ -1469,7 +1404,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     if (undo?.after && JSON.stringify(state) !== undo.after) endUndo();
     showHide(resetButton, n > 0 || !!undo);
     for (const b of $$('.language-option[data-action="translate-to"]')) b.setAttribute("aria-pressed", String(b.dataset.lang === state.translateTo));
-    for (const b of $$('.language-option[data-action="ui-language"]')) b.setAttribute("aria-pressed", String(b.dataset.lang === (state.language || "")));
 
     const family = state.font !== "original" ? config.fontStacks[state.font] : "";
     const fpv = $(".filter-preview");
@@ -1786,14 +1720,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     }
   });
 
-  dialog.addEventListener("pointerdown", (e) => {
-    if (menu && !menu.contains(e.target) && !menu.anchor.contains(e.target)) closeLanguageMenu({ restore: false });
-  });
-  dialog.addEventListener("focusin", (e) => {
-    if (menu && !menu.contains(e.target) && e.target !== menu.anchor) closeLanguageMenu({ restore: false });
-  });
-  $$(".scroller").forEach((sc) => sc.addEventListener("scroll", () => menu && closeLanguageMenu({ restore: false }), { passive: true }));
-
   dialog.addEventListener("click", (e) => {
     const t = e.target;
     if (!(t instanceof Element)) return;
@@ -1938,12 +1864,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
         return openSearch();
       case "search-close":
         return closeSearch();
-      case "language-open":
-        return openLanguageMenu(el);
-      case "ui-language":
-        closeLanguageMenu();
-        store.set({ language: el.dataset.lang });
-        return;
       case "translate-to":
         closeTray();
         store.set({ translateTo: el.dataset.lang });
@@ -2048,8 +1968,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     dismissSeq = pressSeq;
-    if (menu) closeLanguageMenu();
-    else if (trayOpen) closeTray();
+    if (trayOpen) closeTray();
     else if (searching) closeSearch();
     else close();
   });
@@ -2371,38 +2290,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
 
   const offVoices = engine.reader?.onVoices(() => fillVoices());
 
-  function saveView() {
-    return {
-      tab: currentTab,
-      folds: $$('[aria-controls][aria-expanded="true"]:not([aria-haspopup])').map((h) => h.getAttribute("aria-controls")),
-      anchor: menu?.anchor?.classList.contains("language-button") || doc.activeElement === host && shadow.activeElement?.classList.contains("language-button") ? ".language-button" : ".select-button",
-      scroll: $$(".scroller").map((s) => s.scrollTop),
-      returnFocus,
-    };
-  }
-  function reopen(saved) {
-    build();
-    refresh(store.get());
-    dialog.showModal();
-    root.classList.add("is-open");
-    launch.setAttribute("aria-expanded", "true");
-    if (saved.tab !== currentTab) selectTab(saved.tab);
-    renderTab();
-    for (const id of saved.folds) {
-      const h = $(`[aria-controls="${id}"]`);
-      if (h && h.getAttribute("aria-expanded") !== "true") disclose(h, true, { animate: false });
-    }
-    placeIndicator();
-    $$(".scroller").forEach((s, i) => (s.scrollTop = saved.scroll[i] || 0));
-    returnFocus = saved.returnFocus;
-    flash(`${S.language.title} · ${languageValue(store.get().language)}`);
-    sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BASE, easing: EASE });
-  }
   return {
     aidLayer: $(".aids"),
-    saveView,
-    focusLanguage: (saved) => $(saved?.anchor || ".select-button")?.focus({ preventScroll: true }),
-    reopen,
     sync(state) {
       build();
       refresh(state);

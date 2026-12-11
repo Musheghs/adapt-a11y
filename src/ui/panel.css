@@ -3306,68 +3306,6 @@ kbd {
   cursor: pointer;
 }
 
-.select-button {
-  display: flex;
-  align-items: center;
-  color: var(--color-text);
-  text-align: start;
-}
-.select-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.select-button[aria-expanded="true"] + .select-chevron {
-  rotate: 180deg;
-}
-.select-menu {
-  --menu-gap: var(--spacing-4);
-  min-width: calc(var(--unit) * 16);
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-4);
-  min-height: calc(var(--control-height) * 3);
-  height: min-content;
-  padding: var(--spacing-4);
-  overflow: hidden;
-  border-radius: var(--radius-inner);
-  background: var(--color-background);
-  box-shadow: 0 0 0 1px var(--color-border);
-  transform-origin: top center;
-  animation: menu-in var(--duration-base) var(--easing-enter);
-}
-.select-menu[data-side="top"] {
-  transform-origin: bottom center;
-}
-.select-menu .language-list {
-  flex: 1;
-  min-height: 0;
-  max-height: calc(var(--unit) * 18);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.select-menu.is-closing {
-  animation: fade-out var(--duration-fast) var(--easing-standard) forwards;
-}
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing-4) * -1 * var(--motion-scale)));
-  }
-}
-.select-menu[data-side="top"] {
-  animation-name: menu-in-up;
-}
-@keyframes menu-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing-4) * var(--motion-scale)));
-  }
-}
-
 .select-chevron {
   transition: rotate var(--duration-base) var(--easing-standard);
   position: absolute;
