@@ -156,7 +156,7 @@ export function createAdapt(options = {}) {
     mount(aids);
     if (!wasOpen) return;
     panel.open("button");
-    requestAnimationFrame(() => host.shadowRoot?.querySelector('select[data-key="language"]')?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => host.shadowRoot?.querySelector('[data-action="language-open"]')?.focus({ preventScroll: true }));
   }
 
   const start = () => {

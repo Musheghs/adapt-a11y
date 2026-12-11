@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "发音", "close": "关闭", "loading": "正在查询", "notFound": "未找到释义。", "offline": "无法连接词典，请检查网络连接。", "source": "维基词典" },
   "media": { "liveLabel": "实时字幕", "flashTitle": "已暂停：此视频有闪烁", "flashBody": "快速闪烁可能引发癫痫发作和偏头痛。", "flashOk": "保持暂停", "flashPlay": "仍然播放" },
   "appearance": { "title": "外观", "auto": "自动", "light": "浅色", "dark": "深色" },
-  "language": { "title": "语言", "auto": "自动 · {lang}", "more": "在本设备上翻译" },
+  "language": { "title": "语言", "auto": "自动 · {lang}" },
   "button": { "shortcut": "随时按 {shortcut} 打开", "privacy": "只保存在本设备上，不做任何追踪。", "statement": "无障碍声明" },
   "colors": { "yellow": "黄色", "green": "绿色", "blue": "蓝色", "pink": "粉色", "purple": "紫色", "orange": "橙色", "black": "黑色", "white": "白色", "red": "红色" },
   "navigator": {

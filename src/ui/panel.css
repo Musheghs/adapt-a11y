@@ -3297,6 +3297,18 @@ kbd {
   cursor: pointer;
 }
 
+.select-button {
+  display: flex;
+  align-items: center;
+  color: var(--color-text);
+  text-align: start;
+}
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .select-chevron {
   position: absolute;
   inset-block-start: 50%;

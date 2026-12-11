@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Pronunciar", "close": "Fechar", "loading": "Procurando", "notFound": "Nenhuma definição encontrada.", "offline": "Não foi possível acessar o dicionário. Verifique sua conexão.", "source": "Wikcionário" },
   "media": { "liveLabel": "Legendas ao vivo", "flashTitle": "Pausado: este vídeo está piscando", "flashBody": "Piscadas rápidas podem provocar crises e enxaquecas.", "flashOk": "Manter pausado", "flashPlay": "Reproduzir mesmo assim" },
   "appearance": { "title": "Aparência", "auto": "Auto", "light": "Claro", "dark": "Escuro" },
-  "language": { "title": "Idioma", "auto": "Automático · {lang}", "more": "Traduzidos neste dispositivo" },
+  "language": { "title": "Idioma", "auto": "Automático · {lang}" },
   "button": { "shortcut": "Abra quando quiser com {shortcut}", "privacy": "Salvo só neste dispositivo. Nada é rastreado.", "statement": "Declaração de acessibilidade" },
   "colors": { "yellow": "Amarelo", "green": "Verde", "blue": "Azul", "pink": "Rosa", "purple": "Roxo", "orange": "Laranja", "black": "Preto", "white": "Branco", "red": "Vermelho" },
   "navigator": {

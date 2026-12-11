@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "تلفظ", "close": "بستن", "loading": "در حال جست‌وجو", "notFound": "تعریفی پیدا نشد.", "offline": "دسترسی به فرهنگ لغت ممکن نشد. اتصال خود را بررسی کنید.", "source": "ویکی‌واژه" },
   "media": { "liveLabel": "زیرنویس زنده", "flashTitle": "متوقف شد: این ویدیو چشمک می‌زند", "flashBody": "چشمک‌های سریع می‌توانند باعث تشنج و میگرن شوند.", "flashOk": "متوقف بماند", "flashPlay": "با این حال پخش شود" },
   "appearance": { "title": "ظاهر", "auto": "خودکار", "light": "روشن", "dark": "تیره" },
-  "language": { "title": "زبان", "auto": "خودکار · {lang}", "more": "ترجمه روی این دستگاه" },
+  "language": { "title": "زبان", "auto": "خودکار · {lang}" },
   "button": { "shortcut": "هر وقت خواستید با {shortcut} بازش کنید", "privacy": "فقط روی این دستگاه ذخیره می‌شود. هیچ ردیابی‌ای نیست.", "statement": "بیانیه دسترس‌پذیری" },
   "colors": { "yellow": "زرد", "green": "سبز", "blue": "آبی", "pink": "صورتی", "purple": "بنفش", "orange": "نارنجی", "black": "سیاه", "white": "سفید", "red": "قرمز" },
   "navigator": {

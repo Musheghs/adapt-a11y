@@ -8,6 +8,7 @@ import { EASE, EASE_OUT, EASE_IN, FADE_IN, FAST, BASE, SLOW, tween } from "./mot
 import { spring } from "../engine/spring.js";
 import { BY_KEY, PROFILES, DEFAULTS, activeCount, profileIsOn } from "../settings.js";
 import { fill } from "../strings.js";
+import { PACK_LANGS, DEVICE_ONLY, deviceTranslates, nativeName } from "../locales.js";
 import { cursors, CURSOR_COLORS, HIGHLIGHT_COLORS, CAPTION_STYLES } from "../engine/pageStyles.js";
 import { HOVER_THEMES } from "../engine/hoverText.js";
 import { headings, landmarks, links, goTo, describe } from "../engine/a11y.js";
@@ -1164,7 +1165,6 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
       return code;
     }
   }
-  const nativeName = (code) => langName(code, code);
 
   let lastMedia = null;
   function setMedia(state) {
@@ -1226,6 +1226,23 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     return `<p class="tray-note tray-note--top">${icon("info", { size: 16 })}<span data-translate-note>${esc(translateNote())}</span></p>
       <div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}" autocomplete="off" spellcheck="false"><button type="button" class="search-clear field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 12 })}</button></div>
       <ul class="language-list" aria-label="${esc(T.languages)}">${[opt(""), ...preferred.map(opt), ...rest.map(opt)].join("")}</ul>`;
+  }
+
+  const panelLanguages = () => ["en", ...PACK_LANGS, ...(deviceTranslates() ? DEVICE_ONLY : [])];
+  const languageValue = (code) => (code && panelLanguages().includes(code) ? nativeName(code) : fill(S.language.auto, { lang: nativeName(config.autoLanguage || "en") }));
+
+  function languageTray() {
+    const current = store.get().language || "";
+    const list = panelLanguages().sort((a, b) => nativeName(a).localeCompare(nativeName(b), uiLocale()));
+    const opt = (code) => {
+      const label = languageValue(code);
+      const sub = code ? langName(code) : "";
+      return `<li><button type="button" class="language-option" data-action="ui-language" data-lang="${code}" aria-pressed="${code === current}" data-search="${esc(`${label} ${sub} ${code}`.toLowerCase())}" lang="${code || uiLocale()}">
+        <span class="language-text"><span class="language-name">${esc(label)}</span>${sub && sub !== label ? `<span class="language-local-name" lang="${esc(uiLocale())}">${esc(sub)}</span>` : ""}</span>
+      </button></li>`;
+    };
+    return `<div class="field-search">${icon("search", { size: 16 })}<input class="filter-input language-filter" type="search" placeholder="${esc(S.translate.search)}" aria-label="${esc(S.translate.search)}" autocomplete="off" spellcheck="false"><button type="button" class="search-clear field-clear" data-field-clear aria-label="${esc(S.search.clear)}" hidden>${icon("x", { size: 12 })}</button></div>
+      <ul class="language-list" aria-label="${esc(S.translate.languages)}">${[opt(""), ...list.map(opt)].join("")}</ul>`;
   }
 
   const test = (expr, s) =>
@@ -1325,6 +1342,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     if (more && more.getAttribute("aria-expanded") !== "true" && $(".profiles-more [data-profile][aria-pressed='true']")) disclose(more, true, { animate: false });
     for (const r of $$('input[type="radio"][data-key]')) r.checked = String(effective(r.dataset.key, state)) === r.value;
     syncSegs();
+    const langValue = $("[data-language-value]");
+    if (langValue) langValue.textContent = languageValue(state.language);
     for (const sel of $$("select[data-key]")) if (sel.value !== state[sel.dataset.key]) sel.value = state[sel.dataset.key];
     for (const sl of $$('input[type="range"][data-key]')) {
       const v = state[sl.dataset.key];
@@ -1380,7 +1399,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     for (const nEl of $$("[data-forced]")) nEl.hidden = !forcedQuery.matches;
     if (undo?.after && JSON.stringify(state) !== undo.after) endUndo();
     showHide(resetButton, n > 0 || !!undo);
-    for (const b of $$(".language-option")) b.setAttribute("aria-pressed", String(b.dataset.lang === state.translateTo));
+    for (const b of $$('.language-option[data-action="translate-to"]')) b.setAttribute("aria-pressed", String(b.dataset.lang === state.translateTo));
+    for (const b of $$('.language-option[data-action="ui-language"]')) b.setAttribute("aria-pressed", String(b.dataset.lang === (state.language || "")));
 
     const family = state.font !== "original" ? config.fontStacks[state.font] : "";
     const fpv = $(".filter-preview");
@@ -1555,7 +1575,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     }, 380);
   }
   function openTray(id, from) {
-    const def = id === "translate" ? { icon: "languages", title: S.tiles.translate.title, body: translateTray } : trays[id];
+    const def = id === "translate" ? { icon: "languages", title: S.tiles.translate.title, body: translateTray } : id === "language" ? { icon: "languages", title: S.language.title, body: languageTray } : trays[id];
     if (!def) return;
     hideTip();
     trayOpen = { id, from };
@@ -1580,7 +1600,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     followDemo(id === "highlight");
     $(".tray-body").scrollTop = 0;
     const firstPressed = $(".language-option[aria-pressed='true']");
-    (id === "translate" ? $(".language-filter") || $(".tray-title") : $(".tray-title")).focus({ preventScroll: true });
+    (id === "translate" || id === "language" ? $(".language-filter") || $(".tray-title") : $(".tray-title")).focus({ preventScroll: true });
     if (firstPressed) firstPressed.scrollIntoView({ block: "center" });
   }
   let summaryRun = null;
@@ -1841,6 +1861,12 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
         return openSearch();
       case "search-close":
         return closeSearch();
+      case "language-open":
+        return openTray("language", el);
+      case "ui-language":
+        closeTray();
+        store.set({ language: el.dataset.lang });
+        return;
       case "translate-to":
         closeTray();
         store.set({ translateTo: el.dataset.lang });

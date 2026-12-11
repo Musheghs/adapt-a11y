@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "ออกเสียง", "close": "ปิด", "loading": "กำลังค้นหา", "notFound": "ไม่พบคำนิยาม", "offline": "เชื่อมต่อพจนานุกรมไม่ได้ โปรดตรวจการเชื่อมต่อ", "source": "วิกิพจนานุกรม" },
   "media": { "liveLabel": "คำบรรยายสด", "flashTitle": "หยุดชั่วคราว: วิดีโอนี้กะพริบ", "flashBody": "การกะพริบเร็วอาจทำให้ชักและเป็นไมเกรนได้", "flashOk": "หยุดไว้ต่อ", "flashPlay": "เล่นต่อไป" },
   "appearance": { "title": "รูปลักษณ์", "auto": "อัตโนมัติ", "light": "สว่าง", "dark": "มืด" },
-  "language": { "title": "ภาษา", "auto": "อัตโนมัติ · {lang}", "more": "แปลบนอุปกรณ์นี้" },
+  "language": { "title": "ภาษา", "auto": "อัตโนมัติ · {lang}" },
   "button": { "shortcut": "เปิดได้ทุกเมื่อด้วย {shortcut}", "privacy": "บันทึกบนอุปกรณ์นี้เท่านั้น ไม่มีการติดตาม", "statement": "คำแถลงการช่วยการเข้าถึง" },
   "colors": { "yellow": "เหลือง", "green": "เขียว", "blue": "น้ำเงิน", "pink": "ชมพู", "purple": "ม่วง", "orange": "ส้ม", "black": "ดำ", "white": "ขาว", "red": "แดง" },
   "navigator": {

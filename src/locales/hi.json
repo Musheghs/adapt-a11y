@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "उच्चारण", "close": "बंद करें", "loading": "खोज रहे हैं", "notFound": "कोई परिभाषा नहीं मिली।", "offline": "शब्दकोश तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।", "source": "विक्षनरी" },
   "media": { "liveLabel": "लाइव कैप्शन", "flashTitle": "रोका गया: यह वीडियो चमकता है", "flashBody": "तेज़ चमक से दौरे और माइग्रेन हो सकते हैं।", "flashOk": "रुका रहने दें", "flashPlay": "फिर भी चलाएँ" },
   "appearance": { "title": "रूप", "auto": "स्वतः", "light": "हल्का", "dark": "गहरा" },
-  "language": { "title": "भाषा", "auto": "स्वचालित · {lang}", "more": "इसी डिवाइस पर अनुवादित" },
+  "language": { "title": "भाषा", "auto": "स्वचालित · {lang}" },
   "button": { "shortcut": "कभी भी {shortcut} से खोलें", "privacy": "सिर्फ़ इसी डिवाइस पर सहेजा जाता है। कोई ट्रैकिंग नहीं।", "statement": "सुलभता वक्तव्य" },
   "colors": { "yellow": "पीला", "green": "हरा", "blue": "नीला", "pink": "गुलाबी", "purple": "बैंगनी", "orange": "नारंगी", "black": "काला", "white": "सफ़ेद", "red": "लाल" },
   "navigator": {

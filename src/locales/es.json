@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Pronunciar", "close": "Cerrar", "loading": "Buscando", "notFound": "No se encontró ninguna definición.", "offline": "No se pudo acceder al diccionario. Revisa tu conexión.", "source": "Wiktionary" },
   "media": { "liveLabel": "Subtítulos en directo", "flashTitle": "En pausa: este vídeo parpadea", "flashBody": "Los destellos rápidos pueden provocar crisis y migrañas.", "flashOk": "Mantener en pausa", "flashPlay": "Reproducir igualmente" },
   "appearance": { "title": "Apariencia", "auto": "Auto", "light": "Claro", "dark": "Oscuro" },
-  "language": { "title": "Idioma", "auto": "Automático · {lang}", "more": "Traducidos en este dispositivo" },
+  "language": { "title": "Idioma", "auto": "Automático · {lang}" },
   "button": { "shortcut": "Ábrelo cuando quieras con {shortcut}", "privacy": "Guardado solo en este dispositivo. No se rastrea nada.", "statement": "Declaración de accesibilidad" },
   "colors": { "yellow": "Amarillo", "green": "Verde", "blue": "Azul", "pink": "Rosa", "purple": "Morado", "orange": "Naranja", "black": "Negro", "white": "Blanco", "red": "Rojo" },
   "navigator": {

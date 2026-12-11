@@ -127,7 +127,7 @@ For every browser to translate, run a LibreTranslate server and set `data-transl
 
 ### Languages
 
-The panel is written in English, Arabic, Armenian, Chinese, Dutch, French, German, Hebrew, Hindi, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish and Ukrainian. It opens in the page's `lang` (so `<html lang="es">` gets a Spanish panel, and Arabic, Hebrew and Persian turn it right to left), and a visitor can choose another under Language, in Panel and button. Their choice is saved with the rest of their settings; Reset goes back to the page's language.
+The panel is written in English, Arabic, Armenian, Chinese, Dutch, French, German, Hebrew, Hindi, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish and Ukrainian. It opens in the page's `lang` (so `<html lang="es">` gets a Spanish panel, and Arabic, Hebrew and Persian turn it right to left), and a visitor can pick another under Language, in Panel and button, from a list they can search by name in any language. Their choice is saved with the rest of their settings; Reset goes back to the page's language.
 
 Each language is one JSON file in `dist/locales/`, fetched only when it's needed and then kept in `localStorage`, so English pages fetch nothing. If the files aren't hosted, the panel stays in English.
 

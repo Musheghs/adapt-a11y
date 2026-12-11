@@ -94,7 +94,7 @@ export async function loadPack(code, { english, inline, url, version }) {
       if (res.ok) pack = await res.json();
     } catch {}
   }
-  if (!pack) pack = await fromDevice(code, english).catch(() => null);
+  if (!pack && !PACK_LANGS.includes(code)) pack = await fromDevice(code, english).catch(() => null);
   if (pack) {
     try {
       localStorage.setItem(key, JSON.stringify(pack));

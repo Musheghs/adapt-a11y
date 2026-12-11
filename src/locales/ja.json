@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "発音", "close": "閉じる", "loading": "検索中", "notFound": "定義が見つかりません。", "offline": "辞書に接続できません。接続を確認してください。", "source": "ウィクショナリー" },
   "media": { "liveLabel": "ライブ字幕", "flashTitle": "一時停止中：この動画は点滅します", "flashBody": "速い点滅は発作や片頭痛を引き起こすことがあります。", "flashOk": "一時停止のまま", "flashPlay": "それでも再生" },
   "appearance": { "title": "外観", "auto": "自動", "light": "ライト", "dark": "ダーク" },
-  "language": { "title": "言語", "auto": "自動 · {lang}", "more": "この端末で翻訳" },
+  "language": { "title": "言語", "auto": "自動 · {lang}" },
   "button": { "shortcut": "{shortcut} でいつでも開けます", "privacy": "この端末にのみ保存。追跡はしません。", "statement": "アクセシビリティ方針" },
   "colors": { "yellow": "黄色", "green": "緑", "blue": "青", "pink": "ピンク", "purple": "紫", "orange": "オレンジ", "black": "黒", "white": "白", "red": "赤" },
   "navigator": {

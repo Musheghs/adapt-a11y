@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Uitspreken", "close": "Sluiten", "loading": "Opzoeken", "notFound": "Geen definitie gevonden.", "offline": "Het woordenboek is niet bereikbaar. Controleer je verbinding.", "source": "WikiWoordenboek" },
   "media": { "liveLabel": "Live-ondertiteling", "flashTitle": "Gepauzeerd: deze video flitst", "flashBody": "Snel flitsen kan aanvallen en migraine uitlokken.", "flashOk": "Gepauzeerd laten", "flashPlay": "Toch afspelen" },
   "appearance": { "title": "Weergave", "auto": "Auto", "light": "Licht", "dark": "Donker" },
-  "language": { "title": "Taal", "auto": "Automatisch · {lang}", "more": "Vertaald op dit apparaat" },
+  "language": { "title": "Taal", "auto": "Automatisch · {lang}" },
   "button": { "shortcut": "Altijd te openen met {shortcut}", "privacy": "Alleen op dit apparaat bewaard. Er wordt niets gevolgd.", "statement": "Toegankelijkheidsverklaring" },
   "colors": { "yellow": "Geel", "green": "Groen", "blue": "Blauw", "pink": "Roze", "purple": "Paars", "orange": "Oranje", "black": "Zwart", "white": "Wit", "red": "Rood" },
   "navigator": {

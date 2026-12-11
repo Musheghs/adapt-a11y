@@ -2,7 +2,7 @@ import { createAdapt } from "../src/index.js";
 import { translateServiceFromPage } from "./translate-service.js";
 
 const adapt = createAdapt({
-  localesUrl: new URL("../src/locales/", import.meta.url).href,
+  localesUrl: new URL("locales/", document.baseURI).href,
   check: true,
   statementUrl: "#principles",
   translateService: translateServiceFromPage(),

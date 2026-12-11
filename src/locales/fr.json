@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Prononcer", "close": "Fermer", "loading": "Recherche", "notFound": "Aucune définition trouvée.", "offline": "Impossible de joindre le dictionnaire. Vérifiez votre connexion.", "source": "Wiktionnaire" },
   "media": { "liveLabel": "Sous-titres en direct", "flashTitle": "En pause : cette vidéo clignote", "flashBody": "Les flashs rapides peuvent déclencher des crises et des migraines.", "flashOk": "Rester en pause", "flashPlay": "Lire quand même" },
   "appearance": { "title": "Apparence", "auto": "Auto", "light": "Clair", "dark": "Sombre" },
-  "language": { "title": "Langue", "auto": "Automatique · {lang}", "more": "Traduites sur cet appareil" },
+  "language": { "title": "Langue", "auto": "Automatique · {lang}" },
   "button": { "shortcut": "Ouvrez-le à tout moment avec {shortcut}", "privacy": "Enregistré sur cet appareil uniquement. Aucun suivi.", "statement": "Déclaration d’accessibilité" },
   "colors": { "yellow": "Jaune", "green": "Vert", "blue": "Bleu", "pink": "Rose", "purple": "Violet", "orange": "Orange", "black": "Noir", "white": "Blanc", "red": "Rouge" },
   "navigator": {

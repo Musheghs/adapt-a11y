@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Aussprechen", "close": "Schließen", "loading": "Wird nachgeschlagen", "notFound": "Keine Definition gefunden.", "offline": "Das Wörterbuch ist nicht erreichbar. Prüfe deine Verbindung.", "source": "Wiktionary" },
   "media": { "liveLabel": "Live-Untertitel", "flashTitle": "Pausiert: Dieses Video flackert", "flashBody": "Schnelles Flackern kann Anfälle und Migräne auslösen.", "flashOk": "Pausiert lassen", "flashPlay": "Trotzdem abspielen" },
   "appearance": { "title": "Erscheinungsbild", "auto": "Auto", "light": "Hell", "dark": "Dunkel" },
-  "language": { "title": "Sprache", "auto": "Automatisch · {lang}", "more": "Auf diesem Gerät übersetzt" },
+  "language": { "title": "Sprache", "auto": "Automatisch · {lang}" },
   "button": { "shortcut": "Jederzeit öffnen mit {shortcut}", "privacy": "Nur auf diesem Gerät gespeichert. Kein Tracking.", "statement": "Erklärung zur Barrierefreiheit" },
   "colors": { "yellow": "Gelb", "green": "Grün", "blue": "Blau", "pink": "Rosa", "purple": "Lila", "orange": "Orange", "black": "Schwarz", "white": "Weiß", "red": "Rot" },
   "navigator": {

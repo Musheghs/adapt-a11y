@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "النطق", "close": "إغلاق", "loading": "جارٍ البحث", "notFound": "لم يُعثر على تعريف.", "offline": "تعذّر الوصول إلى القاموس. تحقق من اتصالك.", "source": "ويكاموس" },
   "media": { "liveLabel": "ترجمة مباشرة", "flashTitle": "متوقف مؤقتًا: هذا الفيديو يومض", "flashBody": "الوميض السريع قد يسبب نوبات وصداعًا نصفيًا.", "flashOk": "إبقاؤه متوقفًا", "flashPlay": "تشغيل على أي حال" },
   "appearance": { "title": "المظهر", "auto": "تلقائي", "light": "فاتح", "dark": "داكن" },
-  "language": { "title": "اللغة", "auto": "تلقائي · {lang}", "more": "تُترجم على هذا الجهاز" },
+  "language": { "title": "اللغة", "auto": "تلقائي · {lang}" },
   "button": { "shortcut": "افتحه في أي وقت بـ {shortcut}", "privacy": "محفوظ على هذا الجهاز فقط. لا تتبّع.", "statement": "بيان إمكانية الوصول" },
   "colors": { "yellow": "أصفر", "green": "أخضر", "blue": "أزرق", "pink": "وردي", "purple": "بنفسجي", "orange": "برتقالي", "black": "أسود", "white": "أبيض", "red": "أحمر" },
   "navigator": {

@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "הגייה", "close": "סגירה", "loading": "מחפש", "notFound": "לא נמצאה הגדרה.", "offline": "אין גישה למילון. כדאי לבדוק את החיבור.", "source": "ויקימילון" },
   "media": { "liveLabel": "כתוביות חיות", "flashTitle": "הושהה: הסרטון הזה מהבהב", "flashBody": "הבהובים מהירים עלולים לגרום להתקפים ולמיגרנות.", "flashOk": "להשאיר מושהה", "flashPlay": "להפעיל בכל זאת" },
   "appearance": { "title": "מראה", "auto": "אוטומטי", "light": "בהיר", "dark": "כהה" },
-  "language": { "title": "שפה", "auto": "אוטומטי · {lang}", "more": "מתורגמות במכשיר הזה" },
+  "language": { "title": "שפה", "auto": "אוטומטי · {lang}" },
   "button": { "shortcut": "אפשר לפתוח בכל רגע עם {shortcut}", "privacy": "נשמר רק במכשיר הזה. בלי מעקב.", "statement": "הצהרת נגישות" },
   "colors": { "yellow": "צהוב", "green": "ירוק", "blue": "כחול", "pink": "ורוד", "purple": "סגול", "orange": "כתום", "black": "שחור", "white": "לבן", "red": "אדום" },
   "navigator": {

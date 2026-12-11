@@ -162,7 +162,7 @@
   "dictionary": { "pronounce": "Telaffuz", "close": "Kapat", "loading": "Aranıyor", "notFound": "Tanım bulunamadı.", "offline": "Sözlüğe ulaşılamadı. Bağlantınızı kontrol edin.", "source": "Vikisözlük" },
   "media": { "liveLabel": "Canlı altyazı", "flashTitle": "Duraklatıldı: bu video yanıp sönüyor", "flashBody": "Hızlı yanıp sönme nöbet ve migrene yol açabilir.", "flashOk": "Duraklatılmış kalsın", "flashPlay": "Yine de oynat" },
   "appearance": { "title": "Görünüm", "auto": "Otomatik", "light": "Açık", "dark": "Koyu" },
-  "language": { "title": "Dil", "auto": "Otomatik · {lang}", "more": "Bu cihazda çevrilir" },
+  "language": { "title": "Dil", "auto": "Otomatik · {lang}" },
   "button": { "shortcut": "Dilediğiniz an {shortcut} ile açın", "privacy": "Yalnızca bu cihazda saklanır. İzleme yok.", "statement": "Erişilebilirlik beyanı" },
   "colors": { "yellow": "Sarı", "green": "Yeşil", "blue": "Mavi", "pink": "Pembe", "purple": "Mor", "orange": "Turuncu", "black": "Siyah", "white": "Beyaz", "red": "Kırmızı" },
   "navigator": {

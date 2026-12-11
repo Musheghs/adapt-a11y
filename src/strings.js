@@ -296,7 +296,7 @@ export const STRINGS = {
 
   appearance: { title: "Appearance", auto: "Auto", light: "Light", dark: "Dark" },
 
-  language: { title: "Language", auto: "Automatic · {lang}", more: "Translated on this device" },
+  language: { title: "Language", auto: "Automatic · {lang}" },
 
   button: {
     shortcut: "Open anytime with {shortcut}",
