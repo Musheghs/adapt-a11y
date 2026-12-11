@@ -146,6 +146,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
             </div>
             <div class="panel-actions">
               <button type="button" class="button reset-button" data-action="reset" hidden>${esc(S.reset)}</button>
+              <button type="button" class="icon-button icon-button--ghost language-button" data-action="language-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="adapt-language-menu">${icon("languages", { size: 16 })}</button>
               <button type="button" class="icon-button icon-button--ghost" data-action="close" aria-label="${esc(S.close)}">${icon("x", { size: 16 })}</button>
             </div>
           </div>
@@ -1146,12 +1147,26 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     sel.value = store.get().speechVoice;
   }
 
+  const segSizer = new ResizeObserver((entries) => entries.forEach((e) => placeThumb(e.target)));
+  function placeThumb(seg) {
+    const on = seg.querySelector("input:checked")?.closest(".segmented-option") || seg.querySelector(".segmented-option");
+    if (!on || !seg.clientWidth) return;
+    const pad = parseFloat(getComputedStyle(seg).paddingInlineStart) || 0;
+    const start = dir === "rtl" ? seg.clientWidth - on.offsetLeft - on.offsetWidth : on.offsetLeft;
+    seg.style.setProperty("--thumb-x", `${(dir === "rtl" ? -1 : 1) * (start - pad)}px`);
+    seg.style.setProperty("--thumb-width", `${on.offsetWidth}px`);
+  }
   function syncSegs() {
     for (const seg of $$(".segmented")) {
       const inputs = [...seg.querySelectorAll("input")];
       const i = inputs.findIndex((r) => r.checked);
       seg.style.setProperty("--selected-index", String(Math.max(0, i)));
       seg.toggleAttribute("data-empty", i < 0);
+      if (!seg.dataset.sized) {
+        seg.dataset.sized = "";
+        segSizer.observe(seg);
+      }
+      placeThumb(seg);
     }
   }
 
@@ -1230,6 +1245,54 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
 
   const panelLanguages = () => ["en", ...PACK_LANGS, ...(deviceTranslates() ? DEVICE_ONLY : [])];
   const languageValue = (code) => (code && panelLanguages().includes(code) ? nativeName(code) : fill(S.language.auto, { lang: nativeName(config.autoLanguage || "en") }));
+
+  let menu = null;
+  function openLanguageMenu(anchor) {
+    if (menu) return closeLanguageMenu();
+    hideTip();
+    menu = doc.createElement("div");
+    menu.className = "select-menu";
+    menu.id = "adapt-language-menu";
+    menu.setAttribute("role", "dialog");
+    menu.setAttribute("aria-label", S.language.title);
+    menu.innerHTML = trusted(languageTray());
+    dialog.append(menu);
+    const box = dialog.getBoundingClientRect();
+    const at = anchor.getBoundingClientRect();
+    const cs = getComputedStyle(menu);
+    const gap = parseFloat(cs.getPropertyValue("--menu-gap")) || 0;
+    const width = Math.min(Math.max(at.width, parseFloat(cs.minWidth) || 0), box.width - gap * 4);
+    const fromStart = dir === "rtl" ? box.right - at.right : at.left - box.left;
+    const fromEnd = dir === "rtl" ? at.left - box.left : box.right - at.right;
+    const start = fromStart + width <= box.width - gap * 2 ? fromStart : box.width - fromEnd - width;
+    const bar = $(".nav-bar")?.getBoundingClientRect();
+    const floor = bar && bar.top > at.bottom ? Math.min(bar.top, box.bottom) : box.bottom;
+    const below = floor - at.bottom - gap * 2;
+    const headRect = $(".panel-header")?.getBoundingClientRect();
+    const ceiling = headRect && headRect.bottom < at.top ? headRect.bottom : box.top;
+    const above = at.top - ceiling - gap * 2;
+    const up = below < menu.offsetHeight && above > below;
+    menu.style.insetInlineStart = `${Math.max(start, gap * 2)}px`;
+    menu.style.width = `${width}px`;
+    menu.style.maxHeight = `${Math.max(up ? above : below, 0)}px`;
+    if (up) menu.style.bottom = `${box.bottom - at.top + gap}px`;
+    else menu.style.top = `${at.bottom - box.top + gap}px`;
+    menu.dataset.side = up ? "top" : "bottom";
+    anchor.setAttribute("aria-expanded", "true");
+    menu.anchor = anchor;
+    menu.querySelector(".language-filter").focus({ preventScroll: true });
+    menu.querySelector(".language-option[aria-pressed='true']")?.scrollIntoView({ block: "nearest" });
+  }
+  function closeLanguageMenu({ restore = true } = {}) {
+    if (!menu) return;
+    const m = menu;
+    menu = null;
+    m.anchor.setAttribute("aria-expanded", "false");
+    if (restore) m.anchor.focus({ preventScroll: true });
+    m.classList.add("is-closing");
+    m.inert = true;
+    setTimeout(() => m.remove(), FAST);
+  }
 
   function languageTray() {
     const current = store.get().language || "";
@@ -1344,6 +1407,12 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     syncSegs();
     const langValue = $("[data-language-value]");
     if (langValue) langValue.textContent = languageValue(state.language);
+    const langButton = $(".language-button");
+    if (langButton) {
+      const label = `${S.language.title} · ${languageValue(state.language)}`;
+      langButton.setAttribute("aria-label", label);
+      langButton.dataset.tip = label;
+    }
     for (const sel of $$("select[data-key]")) if (sel.value !== state[sel.dataset.key]) sel.value = state[sel.dataset.key];
     for (const sl of $$('input[type="range"][data-key]')) {
       const v = state[sl.dataset.key];
@@ -1575,7 +1644,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     }, 380);
   }
   function openTray(id, from) {
-    const def = id === "translate" ? { icon: "languages", title: S.tiles.translate.title, body: translateTray } : id === "language" ? { icon: "languages", title: S.language.title, body: languageTray } : trays[id];
+    const def = id === "translate" ? { icon: "languages", title: S.tiles.translate.title, body: translateTray } : trays[id];
     if (!def) return;
     hideTip();
     trayOpen = { id, from };
@@ -1600,7 +1669,7 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
     followDemo(id === "highlight");
     $(".tray-body").scrollTop = 0;
     const firstPressed = $(".language-option[aria-pressed='true']");
-    (id === "translate" || id === "language" ? $(".language-filter") || $(".tray-title") : $(".tray-title")).focus({ preventScroll: true });
+    (id === "translate" ? $(".language-filter") || $(".tray-title") : $(".tray-title")).focus({ preventScroll: true });
     if (firstPressed) firstPressed.scrollIntoView({ block: "center" });
   }
   let summaryRun = null;
@@ -1716,6 +1785,14 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
       for (const b of $$(".language-option")) b.parentElement.hidden = !!q && !b.dataset.search.includes(q);
     }
   });
+
+  dialog.addEventListener("pointerdown", (e) => {
+    if (menu && !menu.contains(e.target) && !menu.anchor.contains(e.target)) closeLanguageMenu({ restore: false });
+  });
+  dialog.addEventListener("focusin", (e) => {
+    if (menu && !menu.contains(e.target) && e.target !== menu.anchor) closeLanguageMenu({ restore: false });
+  });
+  $$(".scroller").forEach((sc) => sc.addEventListener("scroll", () => menu && closeLanguageMenu({ restore: false }), { passive: true }));
 
   dialog.addEventListener("click", (e) => {
     const t = e.target;
@@ -1862,9 +1939,9 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
       case "search-close":
         return closeSearch();
       case "language-open":
-        return openTray("language", el);
+        return openLanguageMenu(el);
       case "ui-language":
-        closeTray();
+        closeLanguageMenu();
         store.set({ language: el.dataset.lang });
         return;
       case "translate-to":
@@ -1971,7 +2048,8 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     dismissSeq = pressSeq;
-    if (trayOpen) closeTray();
+    if (menu) closeLanguageMenu();
+    else if (trayOpen) closeTray();
     else if (searching) closeSearch();
     else close();
   });
@@ -2293,8 +2371,38 @@ export function createPanel({ doc, host, store, engine, strings: S, config, aids
 
   const offVoices = engine.reader?.onVoices(() => fillVoices());
 
+  function saveView() {
+    return {
+      tab: currentTab,
+      folds: $$('[aria-controls][aria-expanded="true"]:not([aria-haspopup])').map((h) => h.getAttribute("aria-controls")),
+      anchor: menu?.anchor?.classList.contains("language-button") || doc.activeElement === host && shadow.activeElement?.classList.contains("language-button") ? ".language-button" : ".select-button",
+      scroll: $$(".scroller").map((s) => s.scrollTop),
+      returnFocus,
+    };
+  }
+  function reopen(saved) {
+    build();
+    refresh(store.get());
+    dialog.showModal();
+    root.classList.add("is-open");
+    launch.setAttribute("aria-expanded", "true");
+    if (saved.tab !== currentTab) selectTab(saved.tab);
+    renderTab();
+    for (const id of saved.folds) {
+      const h = $(`[aria-controls="${id}"]`);
+      if (h && h.getAttribute("aria-expanded") !== "true") disclose(h, true, { animate: false });
+    }
+    placeIndicator();
+    $$(".scroller").forEach((s, i) => (s.scrollTop = saved.scroll[i] || 0));
+    returnFocus = saved.returnFocus;
+    flash(`${S.language.title} · ${languageValue(store.get().language)}`);
+    sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BASE, easing: EASE });
+  }
   return {
     aidLayer: $(".aids"),
+    saveView,
+    focusLanguage: (saved) => $(saved?.anchor || ".select-button")?.focus({ preventScroll: true }),
+    reopen,
     sync(state) {
       build();
       refresh(state);

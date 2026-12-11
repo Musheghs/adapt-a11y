@@ -149,14 +149,15 @@ export function createAdapt(options = {}) {
   function relabel() {
     if (!panel) return;
     const wasOpen = panel.isOpen;
+    const saved = wasOpen ? panel.saveView() : null;
     const aids = panel.aidLayer;
     keeper?.disconnect();
     panel.destroy();
     host.remove();
     mount(aids);
     if (!wasOpen) return;
-    panel.open("button");
-    requestAnimationFrame(() => host.shadowRoot?.querySelector('[data-action="language-open"]')?.focus({ preventScroll: true }));
+    panel.reopen(saved);
+    panel.focusLanguage(saved);
   }
 
   const start = () => {
